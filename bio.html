@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0c0e">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<title>Luiz Romualdo — Shield-ACK</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #09090b;
+    background-image: radial-gradient(ellipse 65% 45% at 50% -5%, rgba(239, 68, 68, 0.16) 0%, transparent 70%);
+    color: #f4f4f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    padding: 24px 16px 40px;
+  }
+
+  .wrap {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .hero {
+    background: linear-gradient(180deg, #16161b 0%, #101014 100%);
+    border: 1px solid #27272e;
+    border-radius: 22px;
+    overflow: hidden;
+    text-align: center;
+    padding: 28px 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  .shield-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.40);
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: #fecaca;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .avatar {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #27272e 0%, #141418 100%);
+    border: 2px solid #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Consolas, monospace;
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    box-shadow: 0 0 26px rgba(239, 68, 68, 0.25);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #ffffff;
+  }
+
+  .role {
+    margin: 5px 0 3px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #d4d4d8;
+  }
+
+  .slogan {
+    margin: 0 0 18px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: #71717a;
+    text-transform: uppercase;
+  }
+
+  .cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #3f3f46;
+    background: #1c1c22;
+    color: #f4f4f5;
+  }
+
+  .cta.primary {
+    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+    border-color: rgba(254, 202, 202, 0.35);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+  }
+
+  .sec-title {
+    margin: 18px 4px 8px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #71717a;
+  }
+
+  .link-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    margin-bottom: 9px;
+    border-radius: 14px;
+    background: #141418;
+    border: 1px solid #27272e;
+    text-decoration: none;
+    color: #f4f4f5;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .link-card:hover { border-color: #ef4444; }
+  .link-card:active { transform: scale(0.985); }
+
+  .lc-left { display: flex; align-items: center; gap: 12px; }
+  .lc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .lc-title { font-size: 14.5px; font-weight: 700; }
+  .lc-sub { font-size: 12px; color: #a1a1aa; margin-top: 1px; }
+  .lc-arr { color: #52525b; font-size: 18px; font-weight: 700; }
+
+  .foot {
+    margin-top: 22px;
+    text-align: center;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #52525b;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="shield-tag">SHIELD-ACK</div>
+    <div class="avatar">LR</div>
+    <h1>Luiz Romualdo</h1>
+    <div class="role">Consultoria em Cibersegurança</div>
+    <div class="slogan">Conhecimento que protege</div>
+
+    <div class="cta-row">
+      <button id="btn-save-vcf" class="cta primary" type="button">Salvar Contato</button>
+      <a class="cta" href="https://wa.me/5514997911918?text=Oi%20Luiz%2C%20nos%20conhecemos%20no%20evento!" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </section>
+
+  <div class="sec-title">Shield-ACK · Empresa</div>
+
+  <a class="link-card" href="https://shield-ack.com.br/" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#ef4444;"></span>
+      <div><div class="lc-title">Site Oficial Shield-ACK</div><div class="lc-sub">shield-ack.com.br</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://www.instagram.com/shield_ack/" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#ec4899;"></span>
+      <div><div class="lc-title">Instagram Shield-ACK</div><div class="lc-sub">@shield_ack</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://www.youtube.com/@Shield-Ack" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#dc2626;"></span>
+      <div><div class="lc-title">YouTube Shield-ACK</div><div class="lc-sub">@Shield-Ack</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="mailto:contato@shield-ack.com.br">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#f59e0b;"></span>
+      <div><div class="lc-title">E-mail Comercial</div><div class="lc-sub">contato@shield-ack.com.br</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <div class="sec-title">Luiz Romualdo · Pessoal</div>
+
+  <a class="link-card" href="https://www.linkedin.com/in/luizhenrique51987/" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#0ea5e9;"></span>
+      <div><div class="lc-title">LinkedIn</div><div class="lc-sub">/in/luizhenrique51987</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://www.instagram.com/luiz.henrique51987/" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#f43f5e;"></span>
+      <div><div class="lc-title">Instagram Pessoal</div><div class="lc-sub">@luiz.henrique51987</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://github.com/lorocks51987" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#a1a1aa;"></span>
+      <div><div class="lc-title">GitHub</div><div class="lc-sub">github.com/lorocks51987</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="http://lattes.cnpq.br/5180548651700028" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#38bdf8;"></span>
+      <div><div class="lc-title">Currículo Lattes</div><div class="lc-sub">CNPq</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <div class="foot">SHIELD-ACK · CONHECIMENTO QUE PROTEGE</div>
+</div>
+
+<script>
+document.getElementById('btn-save-vcf').addEventListener('click', function () {
+  var vcf = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N:Romualdo;Luiz;;;',
+    'FN:Luiz Romualdo',
+    'ORG:Shield-ACK',
+    'TITLE:Consultoria em Ciberseguranca',
+    'TEL;TYPE=CELL:+5514997911918',
+    'EMAIL:contato@shield-ack.com.br',
+    'URL:https://shield-ack.com.br/',
+    'END:VCARD'
+  ].join('\r\n');
+  var blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Luiz-Romualdo-Shield-ACK.vcf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+});
+</script>
+</body>
+</html>

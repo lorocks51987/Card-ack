@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/bio", "destination": "/bio.html" }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
+  ]
+}
