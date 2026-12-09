@@ -1,4 +1,4 @@
-var CACHE_NAME = 'card-ack-v4';
+var CACHE_NAME = 'card-ack-v5';
 var ASSETS = ['/', '/index.html', '/bio.html', '/qr.js', '/manifest.json', '/favicon.svg', '/favicon.png', '/icon-192.png'];
 
 self.addEventListener('install', function (e) {

@@ -28,6 +28,24 @@
     user-select: none;
   }
 
+  html.watch-mode, body.watch-mode {
+    width: 100%;
+    height: 300vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html.watch-mode::-webkit-scrollbar, body.watch-mode::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  html.watch-preview, body.watch-preview {
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
   html.editor-mode, body.editor-mode {
     height: auto;
     min-height: 100%;
@@ -53,28 +71,38 @@
     position: absolute;
     top: 2px; left: 2px; right: 2px; bottom: 2px;
     border-radius: 50%;
-    border: 3.5px solid #ef4444;
+    border: 4px solid #ef4444;
     pointer-events: none;
     z-index: 25;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  #w-glow {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.22) 0%, rgba(5, 5, 6, 0) 74%);
+    transition: background 0.2s ease;
   }
 
   /* Cabecalho no arco superior (tag grande e legivel na tela 360x360) */
   #w-header {
     position: absolute;
-    top: 26px;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(20, 20, 24, 0.94);
+    background: rgba(18, 18, 22, 0.94);
     border: 1.5px solid #52525b;
     border-radius: 999px;
-    padding: 6px 16px;
+    padding: 5px 16px;
     white-space: nowrap;
-    max-width: 228px;
+    max-width: 234px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
   }
 
   #w-dot {
@@ -97,48 +125,48 @@
     text-overflow: ellipsis;
   }
 
-  /* Cartao branco do QR perfeitamente inscrito no circulo 360x360 (190x190) */
+  /* Cartao branco do QR maior e melhor inscrito no circulo 360x360 (214x214) */
   #w-qr-wrap {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 190px;
-    height: 190px;
-    margin-left: -95px;
-    margin-top: -95px;
-    border-radius: 16px;
+    width: 214px;
+    height: 214px;
+    margin-left: -107px;
+    margin-top: -107px;
+    border-radius: 18px;
     background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.88);
     cursor: pointer;
     z-index: 15;
-    padding: 4px;
+    padding: 6px;
     transition: transform 0.14s ease;
   }
 
   #w-qr-wrap:active { transform: scale(0.97); }
 
   #w-qr-canvas {
-    max-width: 182px;
-    max-height: 182px;
+    width: 202px;
+    height: 202px;
     image-rendering: pixelated;
     display: block;
   }
 
-  /* Setas discretas nas laterais para toque */
+  /* Setas nas laterais para toque rapido */
   .w-nav {
     position: absolute;
     top: 50%;
-    width: 44px;
-    height: 96px;
-    margin-top: -48px;
+    width: 48px;
+    height: 120px;
+    margin-top: -60px;
     z-index: 18;
     background: transparent;
     border: 0;
-    color: rgba(244, 244, 245, 0.55);
-    font-size: 28px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 32px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -146,14 +174,14 @@
     cursor: pointer;
     padding: 0;
   }
-  .w-nav:active { color: #ffffff; }
-  #w-prev { left: 6px; }
-  #w-next { right: 6px; }
+  .w-nav:active { color: #ffffff; transform: scale(1.12); }
+  #w-prev { left: 4px; }
+  #w-next { right: 4px; }
 
   /* Rodape no arco inferior (legivel de longe; toque abre indice rapido) */
   #w-footer {
     position: absolute;
-    bottom: 22px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
@@ -165,23 +193,28 @@
   }
 
   #w-sub {
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 700;
     color: #ffffff;
-    max-width: 224px;
+    max-width: 230px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
   }
 
   #w-idx {
-    margin-top: 4px;
+    margin-top: 3px;
     font-family: Consolas, monospace;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.8px;
-    color: #a1a1aa;
+    color: #d4d4d8;
+    background: rgba(24, 24, 29, 0.9);
+    border: 1px solid #3f3f46;
+    border-radius: 999px;
+    padding: 2px 10px;
   }
 
   /* Modo Zoom Maximo de Leitura (toque no QR) */
@@ -198,8 +231,8 @@
   }
   #w-zoom.open { display: flex; }
   #w-zoom-canvas {
-    width: 232px;
-    height: 232px;
+    width: 244px;
+    height: 244px;
     image-rendering: pixelated;
     display: block;
   }
@@ -449,6 +482,7 @@
 
 <!-- ==================== VIEW DO RELOGIO (360x360) ==================== -->
 <div id="watch-view">
+  <div id="w-glow"></div>
   <div id="w-ring"></div>
 
   <div id="w-header">
@@ -736,6 +770,8 @@
     document.body.className += ' watch-mode' + (isPreview ? ' watch-preview' : '');
 
     var wRing = document.getElementById('w-ring');
+    var wGlow = document.getElementById('w-glow');
+    var wHeader = document.getElementById('w-header');
     var wDot = document.getElementById('w-dot');
     var wTitle = document.getElementById('w-title');
     var wSub = document.getElementById('w-sub');
@@ -757,7 +793,9 @@
       var col = card.color || '#ef4444';
 
       wRing.style.borderColor = col;
-      wRing.style.boxShadow = 'inset 0 0 22px ' + col + '44';
+      wRing.style.boxShadow = 'inset 0 0 26px ' + col + '55';
+      wGlow.style.background = 'radial-gradient(circle at 50% 50%, ' + col + '33 0%, rgba(5,5,6,0) 74%)';
+      wHeader.style.borderColor = col + 'aa';
       wDot.style.background = col;
       wTitle.textContent = card.title || 'QR Code';
       wSub.textContent = card.subtitle || '';
@@ -766,19 +804,19 @@
       var payload = CardQR.buildCardPayload(card);
       if (payload) {
         try {
-          CardQR.renderToCanvas(wCanvas, payload, 182);
-          CardQR.renderToCanvas(wZoomCanvas, payload, 232);
+          CardQR.renderToCanvas(wCanvas, payload, 202);
+          CardQR.renderToCanvas(wZoomCanvas, payload, 244);
           wZoomLbl.textContent = (card.title || '') + ' · VOLTAR';
         } catch (err) {
           wSub.textContent = 'QR muito longo';
         }
       } else {
         var ctx = wCanvas.getContext('2d');
-        wCanvas.width = 182; wCanvas.height = 182;
-        wCanvas.style.width = '182px'; wCanvas.style.height = '182px';
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 182, 182);
+        wCanvas.width = 202; wCanvas.height = 202;
+        wCanvas.style.width = '202px'; wCanvas.style.height = '202px';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 202, 202);
         ctx.fillStyle = '#18181b'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('Configure no editor', 91, 96);
+        ctx.fillText('Configure no editor', 101, 106);
       }
     }
 
@@ -842,11 +880,12 @@
       }
     }, { passive: true });
 
-    // Coroa giratoria (rotarydetent + wheel + scroll fallback Tizen 5.5)
+    // Coroa / Anel capacitivo giratorio (rotarydetent + wheel + scroll Tizen 5.5)
     var lastBezel = 0;
     function onBezel(dir) {
+      if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
       var now = Date.now();
-      if ((now - lastBezel) < 320) return;
+      if ((now - lastBezel) < 240) return;
       lastBezel = now;
       stepCard(dir === 'CW' ? 1 : -1);
     }
@@ -859,6 +898,32 @@
       try { e.preventDefault(); } catch (err) {}
       onBezel(e.deltaY > 0 ? 'CW' : 'CCW');
     }, { passive: false });
+
+    if (!isPreview) {
+      var scrollReady = false, ignoringScroll = false, lastScrollY = 0, scrollAnchor = 360, recenterTimer = null;
+      function recenterScroll() {
+        ignoringScroll = true;
+        scrollAnchor = Math.max(180, Math.floor(window.innerHeight || 360));
+        window.scrollTo(0, scrollAnchor);
+        setTimeout(function () {
+          lastScrollY = window.pageYOffset;
+          ignoringScroll = false;
+          scrollReady = true;
+        }, 160);
+      }
+      recenterScroll();
+      window.addEventListener('load', function () { recenterScroll(); setTimeout(recenterScroll, 320); }, false);
+      window.addEventListener('resize', recenterScroll, false);
+      window.addEventListener('scroll', function () {
+        var y = window.pageYOffset;
+        if (!scrollReady || ignoringScroll) { lastScrollY = y; return; }
+        var diff = y - lastScrollY;
+        lastScrollY = y;
+        if (Math.abs(diff) >= 10) onBezel(diff > 0 ? 'CW' : 'CCW');
+        clearTimeout(recenterTimer);
+        if (y < 140 || y > (scrollAnchor * 2 - 140)) recenterTimer = setTimeout(recenterScroll, 360);
+      }, { passive: true });
+    }
 
     // Sincronizacao ao vivo quando rodando dentro do iframe do Editor
     window.addEventListener('message', function (ev) {

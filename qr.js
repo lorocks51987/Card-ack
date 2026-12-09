@@ -394,12 +394,14 @@
     var n = mat.length;
     var quiet = 2;
     var total = n + quiet * 2;
-    var scale = Math.max(2, Math.floor((pxSize || 190) / total));
+    var target = pxSize || 202;
+    // Gera buffer nitido em escala inteira (>= target) e exibe exatamente no tamanho alvo
+    var scale = Math.max(3, Math.ceil(target / total));
     var actual = total * scale;
     canvas.width = actual;
     canvas.height = actual;
-    canvas.style.width = actual + 'px';
-    canvas.style.height = actual + 'px';
+    canvas.style.width = target + 'px';
+    canvas.style.height = target + 'px';
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, actual, actual);
