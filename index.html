@@ -82,7 +82,7 @@
     top: 0; left: 0;
     width: 100%; height: 100%;
     pointer-events: none;
-    z-index: 26;
+    z-index: 10;
   }
 
   @keyframes qrSlideNext {
@@ -105,10 +105,10 @@
     transition: background 0.2s ease;
   }
 
-  /* Cabecalho no arco superior (tag grande e legivel na tela 360x360) */
+  /* Cabecalho no arco superior (inscrito dentro do anel SVG sem sobrepor) */
   #w-header {
     position: absolute;
-    top: 16px;
+    top: 24px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
@@ -118,9 +118,9 @@
     background: rgba(18, 18, 22, 0.94);
     border: 1.5px solid #52525b;
     border-radius: 999px;
-    padding: 5px 16px;
+    padding: 4px 14px;
     white-space: nowrap;
-    max-width: 234px;
+    max-width: 210px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
   }
 
@@ -144,16 +144,16 @@
     text-overflow: ellipsis;
   }
 
-  /* Cartao branco do QR maior e melhor inscrito no circulo 360x360 (214x214) */
+  /* Cartao branco do QR inscrito no circulo 360x360 (204x204) com folga pro anel e textos */
   #w-qr-wrap {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 214px;
-    height: 214px;
-    margin-left: -107px;
-    margin-top: -107px;
-    border-radius: 18px;
+    width: 204px;
+    height: 204px;
+    margin-left: -102px;
+    margin-top: -102px;
+    border-radius: 17px;
     background: #ffffff;
     display: flex;
     align-items: center;
@@ -161,15 +161,15 @@
     box-shadow: 0 12px 34px rgba(0, 0, 0, 0.88);
     cursor: pointer;
     z-index: 15;
-    padding: 6px;
+    padding: 5px;
     transition: transform 0.14s ease;
   }
 
   #w-qr-wrap:active { transform: scale(0.97); }
 
   #w-qr-canvas {
-    width: 202px;
-    height: 202px;
+    width: 194px;
+    height: 194px;
     image-rendering: pixelated;
     display: block;
   }
@@ -197,10 +197,10 @@
   #w-prev { left: 4px; }
   #w-next { right: 4px; }
 
-  /* Rodape no arco inferior (legivel de longe; toque abre indice rapido) */
+  /* Rodape no arco inferior (legivel de longe, dentro do anel SVG) */
   #w-footer {
     position: absolute;
-    bottom: 14px;
+    bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
@@ -212,10 +212,10 @@
   }
 
   #w-sub {
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 700;
     color: #ffffff;
-    max-width: 230px;
+    max-width: 214px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -454,6 +454,7 @@
     outline: none;
   }
   .field input:focus, .field select:focus { border-color: #ef4444; }
+  .field input[type="color"] { padding: 2px 4px; height: 37px; width: 100%; cursor: pointer; }
 
   .watch-col {
     position: sticky;
@@ -865,7 +866,7 @@
       var payload = CardQR.buildCardPayload(card);
       if (payload) {
         try {
-          CardQR.renderToCanvas(wCanvas, payload, 202);
+          CardQR.renderToCanvas(wCanvas, payload, 194);
           CardQR.renderToCanvas(wZoomCanvas, payload, 234);
           wZoomTop.textContent = card.title || 'QR CODE';
           wZoomLbl.textContent = 'SHIELD-ACK · VOLTAR';
