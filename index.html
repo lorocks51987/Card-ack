@@ -578,14 +578,14 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'card_ack_wallet_v1';
+  var STORAGE_KEY = 'card_ack_shield_v2';
 
   // URL padrao do Cartao Digital (/bio) baseada no proprio host na Vercel
   function getBioUrl() {
     if (location.protocol === 'http:' || location.protocol === 'https:') {
       return location.origin + '/bio';
     }
-    return 'https://shield-ack.com.br/';
+    return 'https://card-ack.vercel.app/bio';
   }
 
   function getDefaultCards() {
@@ -593,8 +593,8 @@
       {
         id: 'bio',
         type: 'link',
-        title: 'Cartão Completo',
-        subtitle: 'Shield-ACK · Todos os links',
+        title: 'Cartão Shield',
+        subtitle: 'Todos os links · Shield-ACK',
         color: '#ef4444',
         data: { url: getBioUrl() }
       },
@@ -617,86 +617,49 @@
         id: 'whatsapp',
         type: 'whatsapp',
         title: 'WhatsApp',
-        subtitle: '(14) 99791-1918',
+        subtitle: '(14) 99791-1918 · Shield-ACK',
         color: '#22c55e',
-        data: { phone: '5514997911918', message: 'Oi Luiz! Nos conhecemos no evento de networking.' }
+        data: { phone: '5514997911918', message: 'Olá! Gostaria de saber mais sobre a Shield-ACK.' }
       },
       {
         id: 'shield-site',
         type: 'link',
-        title: 'Shield-ACK',
+        title: 'Site Oficial',
         subtitle: 'shield-ack.com.br',
         color: '#ef4444',
         data: { url: 'https://shield-ack.com.br/' }
       },
       {
-        id: 'linkedin',
-        type: 'link',
-        title: 'LinkedIn',
-        subtitle: 'in/luizhenrique51987',
-        color: '#0ea5e9',
-        data: { url: 'https://www.linkedin.com/in/luizhenrique51987/' }
-      },
-      {
         id: 'insta-shield',
         type: 'link',
-        title: 'Insta Shield',
+        title: 'Instagram',
         subtitle: '@shield_ack',
         color: '#ec4899',
         data: { url: 'https://www.instagram.com/shield_ack/' }
       },
       {
-        id: 'insta-pessoal',
-        type: 'link',
-        title: 'Insta Pessoal',
-        subtitle: '@luiz.henrique51987',
-        color: '#f43f5e',
-        data: { url: 'https://www.instagram.com/luiz.henrique51987/' }
-      },
-      {
         id: 'youtube',
         type: 'link',
-        title: 'YouTube Shield',
+        title: 'YouTube',
         subtitle: '@Shield-Ack',
         color: '#dc2626',
         data: { url: 'https://www.youtube.com/@Shield-Ack' }
       },
       {
-        id: 'github',
+        id: 'linkedin-shield',
         type: 'link',
-        title: 'GitHub',
-        subtitle: 'lorocks51987',
-        color: '#a1a1aa',
-        data: { url: 'https://github.com/lorocks51987' }
+        title: 'LinkedIn',
+        subtitle: 'company/shield-ack',
+        color: '#0ea5e9',
+        data: { url: 'https://www.linkedin.com/company/shield-ack' }
       },
       {
-        id: 'lattes',
+        id: 'email-shield',
         type: 'link',
-        title: 'Lattes CNPq',
-        subtitle: 'Currículo Acadêmico',
-        color: '#38bdf8',
-        data: { url: 'http://lattes.cnpq.br/5180548651700028' }
-      },
-      {
-        id: 'pix',
-        type: 'pix',
-        title: 'PIX',
-        subtitle: 'Luiz Romualdo · Chave aleatória',
-        color: '#14b8a6',
-        data: {
-          key: 'cb2c97e0-0d15-4492-995f-5e336659893e',
-          name: 'Luiz Romualdo',
-          city: 'Marilia',
-          amount: ''
-        }
-      },
-      {
-        id: 'wifi',
-        type: 'wifi',
-        title: 'Wi-Fi',
-        subtitle: 'Way_Valeria_5G',
-        color: '#3b82f6',
-        data: { ssid: 'Way_Valeria_5G', password: '', security: 'WPA' }
+        title: 'E-mail',
+        subtitle: 'contato@shield-ack.com.br',
+        color: '#f59e0b',
+        data: { url: 'mailto:contato@shield-ack.com.br?subject=Contato%20Shield-ACK' }
       }
     ];
   }

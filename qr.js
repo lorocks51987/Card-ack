@@ -504,7 +504,7 @@
     var u = String(cfg.url || '').trim();
     if (!u) return '';
     if (u.charAt(0) === '@') return 'https://instagram.com/' + u.slice(1);
-    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    if (!/^(https?:\/\/|mailto:|tel:)/i.test(u)) u = 'https://' + u;
     return u;
   }
 

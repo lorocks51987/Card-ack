@@ -1,5 +1,5 @@
-var CACHE_NAME = 'card-ack-v5';
-var ASSETS = ['/', '/index.html', '/bio.html', '/qr.js', '/manifest.json', '/favicon.svg', '/favicon.png', '/icon-192.png'];
+var CACHE_NAME = 'card-ack-v6';
+var ASSETS = ['/', '/index.html', '/bio.html', '/qr.js', '/manifest.json', '/favicon.svg', '/favicon.png', '/icon-192.png', '/logo-shield-ack.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(ASSETS); }));
