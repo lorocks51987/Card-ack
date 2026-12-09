@@ -71,11 +71,30 @@
     position: absolute;
     top: 2px; left: 2px; right: 2px; bottom: 2px;
     border-radius: 50%;
-    border: 4px solid #ef4444;
+    border: 2px solid rgba(255, 255, 255, 0.08);
     pointer-events: none;
-    z-index: 25;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    z-index: 24;
+    transition: box-shadow 0.18s ease;
   }
+
+  #w-arc-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 26;
+  }
+
+  @keyframes qrSlideNext {
+    0%   { opacity: 0.35; transform: translateX(14px) scale(0.95); }
+    100% { opacity: 1;    transform: translateX(0) scale(1); }
+  }
+  @keyframes qrSlidePrev {
+    0%   { opacity: 0.35; transform: translateX(-14px) scale(0.95); }
+    100% { opacity: 1;    transform: translateX(0) scale(1); }
+  }
+  #w-qr-wrap.anim-next { animation: qrSlideNext 0.18s ease-out; }
+  #w-qr-wrap.anim-prev { animation: qrSlidePrev 0.18s ease-out; }
 
   #w-glow {
     position: absolute;
@@ -230,19 +249,32 @@
     cursor: pointer;
   }
   #w-zoom.open { display: flex; }
+  #w-zoom-top {
+    margin-bottom: 6px;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #09090b;
+    text-transform: uppercase;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   #w-zoom-canvas {
-    width: 244px;
-    height: 244px;
+    width: 234px;
+    height: 234px;
     image-rendering: pixelated;
     display: block;
   }
   #w-zoom-lbl {
-    margin-top: 8px;
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
-    font-size: 14px;
+    margin-top: 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.5px;
-    color: #18181b;
+    letter-spacing: 1.4px;
+    color: #dc2626;
     text-transform: uppercase;
   }
 
@@ -484,6 +516,7 @@
 <div id="watch-view">
   <div id="w-glow"></div>
   <div id="w-ring"></div>
+  <svg id="w-arc-svg" viewBox="0 0 360 360" aria-hidden="true"></svg>
 
   <div id="w-header">
     <span id="w-dot"></span>
@@ -504,8 +537,9 @@
   </div>
 
   <div id="w-zoom">
+    <div id="w-zoom-top">SHIELD-ACK</div>
     <canvas id="w-zoom-canvas"></canvas>
-    <div id="w-zoom-lbl">TOQUE PARA VOLTAR</div>
+    <div id="w-zoom-lbl">SHIELD-ACK · VOLTAR</div>
   </div>
 
   <div id="w-picker">
@@ -526,7 +560,8 @@
       </div>
     </div>
     <div class="ed-actions">
-      <a class="btn" href="bio.html" target="_blank">Abrir Cartão Digital (/bio)</a>
+      <a class="btn" href="pessoal.html" target="_blank">Cartão Pessoal (/pessoal)</a>
+      <a class="btn" href="bio.html" target="_blank">Bio Shield-ACK (/bio)</a>
       <a class="btn" href="?watch=1" target="_blank">Modo Relógio</a>
       <button class="btn btn-red" id="btn-copy-sync" type="button">Copiar Link Sync pro Relógio</button>
     </div>
@@ -578,15 +613,15 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'card_ack_shield_v3';
+  var STORAGE_KEY = 'card_ack_shield_v4';
 
   function getDefaultCards() {
     return [
       {
-        id: 'whatsapp',
+        id: 'whatsapp-luiz',
         type: 'whatsapp',
-        title: 'WhatsApp Shield',
-        subtitle: '(14) 99791-1918 · Luiz',
+        title: 'WhatsApp Luiz',
+        subtitle: '(14) 99791-1918 · Shield-ACK',
         color: '#22c55e',
         data: {
           phone: '5514997911918',
@@ -594,11 +629,41 @@
         }
       },
       {
+        id: 'whatsapp-evandro',
+        type: 'whatsapp',
+        title: 'Prof. Evandro',
+        subtitle: '(14) 99186-1510 · Shield-ACK',
+        color: '#10b981',
+        data: {
+          phone: '5514991861510',
+          message: 'Oi Prof. Evandro! Sou (seu nome), vim de (onde nos conhecemos) para conversar sobre a Shield-ACK.'
+        }
+      },
+      {
+        id: 'whatsapp-fernando',
+        type: 'whatsapp',
+        title: 'Fernando',
+        subtitle: '(14) 99656-6120 · Matsuhashi',
+        color: '#14b8a6',
+        data: {
+          phone: '5514996566120',
+          message: 'Oi Fernando! Sou (seu nome), vim de (onde nos conhecemos) para conversar sobre a Shield-ACK.'
+        }
+      },
+      {
+        id: 'google-review',
+        type: 'link',
+        title: 'Avaliar Google',
+        subtitle: '★ 5 estrelas · Shield-ACK',
+        color: '#f59e0b',
+        data: { url: 'https://g.page/r/CaqhEiMJfJW6EAE/review' }
+      },
+      {
         id: 'vcard',
         type: 'vcard',
         title: 'Salvar Contato',
         subtitle: 'Luiz Romualdo · Shield-ACK',
-        color: '#f59e0b',
+        color: '#ef4444',
         data: {
           name: 'Luiz Romualdo',
           org: 'Shield-ACK',
@@ -639,6 +704,14 @@
         subtitle: '@Shield-Ack',
         color: '#dc2626',
         data: { url: 'https://www.youtube.com/@Shield-Ack' }
+      },
+      {
+        id: 'maps-shield',
+        type: 'link',
+        title: 'Localização',
+        subtitle: 'R. Pedro Alpino, 401 · Marília',
+        color: '#3b82f6',
+        data: { url: 'https://maps.google.com/?q=Shield-Ack+Tecnologia+Ltda,+R.+Pedro+Alpino,+401,+Marilia+-+SP' }
       },
       {
         id: 'email-shield',
@@ -720,14 +793,17 @@
     document.body.className += ' watch-mode' + (isPreview ? ' watch-preview' : '');
 
     var wRing = document.getElementById('w-ring');
+    var wArcSvg = document.getElementById('w-arc-svg');
     var wGlow = document.getElementById('w-glow');
     var wHeader = document.getElementById('w-header');
     var wDot = document.getElementById('w-dot');
     var wTitle = document.getElementById('w-title');
     var wSub = document.getElementById('w-sub');
     var wIdx = document.getElementById('w-idx');
+    var wQrWrap = document.getElementById('w-qr-wrap');
     var wCanvas = document.getElementById('w-qr-canvas');
     var wZoom = document.getElementById('w-zoom');
+    var wZoomTop = document.getElementById('w-zoom-top');
     var wZoomCanvas = document.getElementById('w-zoom-canvas');
     var wZoomLbl = document.getElementById('w-zoom-lbl');
     var wPicker = document.getElementById('w-picker');
@@ -735,15 +811,44 @@
 
     function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
-    function renderWatch() {
+    function polarToXY(cx, cy, r, deg) {
+      var rad = (deg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function arcPath(cx, cy, r, startDeg, endDeg) {
+      var s = polarToXY(cx, cy, r, startDeg);
+      var e = polarToXY(cx, cy, r, endDeg);
+      var large = (endDeg - startDeg) > 180 ? 1 : 0;
+      return 'M ' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + e.x.toFixed(1) + ' ' + e.y.toFixed(1);
+    }
+
+    function renderArcRing(total, current, activeColor) {
+      if (!wArcSvg || total < 1) return;
+      var step = 360 / total;
+      var gap = Math.min(6, step * 0.22);
+      var html = '';
+      for (var i = 0; i < total; i++) {
+        var a0 = i * step + gap / 2;
+        var a1 = (i + 1) * step - gap / 2;
+        if (a1 <= a0) a1 = a0 + 2;
+        var isAct = (i === current);
+        var stroke = isAct ? activeColor : 'rgba(255,255,255,0.16)';
+        var sw = isAct ? 6.5 : 3.5;
+        html += '<path d="' + arcPath(180, 180, 175, a0, a1) + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+      }
+      wArcSvg.innerHTML = html;
+    }
+
+    function renderWatch(dir) {
       if (!cards.length) return;
       if (activeIdx < 0) activeIdx = cards.length - 1;
       if (activeIdx >= cards.length) activeIdx = 0;
       var card = cards[activeIdx];
       var col = card.color || '#ef4444';
 
-      wRing.style.borderColor = col;
-      wRing.style.boxShadow = 'inset 0 0 26px ' + col + '55';
+      wRing.style.boxShadow = 'inset 0 0 28px ' + col + '44';
+      renderArcRing(cards.length, activeIdx, col);
       wGlow.style.background = 'radial-gradient(circle at 50% 50%, ' + col + '33 0%, rgba(5,5,6,0) 74%)';
       wHeader.style.borderColor = col + 'aa';
       wDot.style.background = col;
@@ -751,12 +856,19 @@
       wSub.textContent = card.subtitle || '';
       wIdx.textContent = (activeIdx + 1) + ' / ' + cards.length + ' · LISTA';
 
+      if (dir) {
+        wQrWrap.classList.remove('anim-next', 'anim-prev');
+        void wQrWrap.offsetWidth;
+        wQrWrap.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+      }
+
       var payload = CardQR.buildCardPayload(card);
       if (payload) {
         try {
           CardQR.renderToCanvas(wCanvas, payload, 202);
-          CardQR.renderToCanvas(wZoomCanvas, payload, 244);
-          wZoomLbl.textContent = (card.title || '') + ' · VOLTAR';
+          CardQR.renderToCanvas(wZoomCanvas, payload, 234);
+          wZoomTop.textContent = card.title || 'QR CODE';
+          wZoomLbl.textContent = 'SHIELD-ACK · VOLTAR';
         } catch (err) {
           wSub.textContent = 'QR muito longo';
         }
@@ -774,7 +886,7 @@
       if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
       activeIdx = (activeIdx + delta + cards.length) % cards.length;
       vibrate(20);
-      renderWatch();
+      renderWatch(delta);
     }
 
     document.getElementById('w-prev').addEventListener('click', function () { stepCard(-1); }, false);

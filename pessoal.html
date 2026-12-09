@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050506">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon-pessoal.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-pessoal.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-pessoal-192.png">
+<title>Luiz Romualdo — Card Pessoal</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  /* ========================================================================
+     MODO RELOGIO (360x360 circular AMOLED — padrao seguro para Tizen/Watch)
+     ======================================================================== */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050506;
+    color: #f4f4f5;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html.watch-mode, body.watch-mode {
+    width: 100%;
+    height: 300vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html.watch-mode::-webkit-scrollbar, body.watch-mode::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  html.watch-preview, body.watch-preview {
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  html.editor-mode, body.editor-mode {
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+    background: #0c0c0e;
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+
+  #watch-view {
+    display: block;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 100%;
+    background: #050506;
+    overflow: hidden;
+  }
+  #editor-view { display: none; }
+  body.editor-mode #watch-view { display: none; }
+  body.editor-mode #editor-view { display: block; }
+
+  #w-ring {
+    position: absolute;
+    top: 2px; left: 2px; right: 2px; bottom: 2px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 24;
+    transition: box-shadow 0.18s ease;
+  }
+
+  #w-arc-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 26;
+  }
+
+  @keyframes qrSlideNext {
+    0%   { opacity: 0.35; transform: translateX(14px) scale(0.95); }
+    100% { opacity: 1;    transform: translateX(0) scale(1); }
+  }
+  @keyframes qrSlidePrev {
+    0%   { opacity: 0.35; transform: translateX(-14px) scale(0.95); }
+    100% { opacity: 1;    transform: translateX(0) scale(1); }
+  }
+  #w-qr-wrap.anim-next { animation: qrSlideNext 0.18s ease-out; }
+  #w-qr-wrap.anim-prev { animation: qrSlidePrev 0.18s ease-out; }
+
+  #w-glow {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.22) 0%, rgba(5, 5, 6, 0) 74%);
+    transition: background 0.2s ease;
+  }
+
+  /* Cabecalho no arco superior (tag grande e legivel na tela 360x360) */
+  #w-header {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(18, 18, 22, 0.94);
+    border: 1.5px solid #52525b;
+    border-radius: 999px;
+    padding: 5px 16px;
+    white-space: nowrap;
+    max-width: 234px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  #w-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ef4444;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  #w-title {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Cartao branco do QR maior e melhor inscrito no circulo 360x360 (214x214) */
+  #w-qr-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 214px;
+    height: 214px;
+    margin-left: -107px;
+    margin-top: -107px;
+    border-radius: 18px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.88);
+    cursor: pointer;
+    z-index: 15;
+    padding: 6px;
+    transition: transform 0.14s ease;
+  }
+
+  #w-qr-wrap:active { transform: scale(0.97); }
+
+  #w-qr-canvas {
+    width: 202px;
+    height: 202px;
+    image-rendering: pixelated;
+    display: block;
+  }
+
+  /* Setas nas laterais para toque rapido */
+  .w-nav {
+    position: absolute;
+    top: 50%;
+    width: 48px;
+    height: 120px;
+    margin-top: -60px;
+    z-index: 18;
+    background: transparent;
+    border: 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 32px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .w-nav:active { color: #ffffff; transform: scale(1.12); }
+  #w-prev { left: 4px; }
+  #w-next { right: 4px; }
+
+  /* Rodape no arco inferior (legivel de longe; toque abre indice rapido) */
+  #w-footer {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    padding: 2px 10px;
+  }
+
+  #w-sub {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #ffffff;
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  }
+
+  #w-idx {
+    margin-top: 3px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #d4d4d8;
+    background: rgba(24, 24, 29, 0.9);
+    border: 1px solid #3f3f46;
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  /* Modo Zoom Maximo de Leitura (toque no QR) */
+  #w-zoom {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 35;
+    background: #ffffff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #w-zoom.open { display: flex; }
+  #w-zoom-top {
+    margin-bottom: 6px;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #09090b;
+    text-transform: uppercase;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #w-zoom-canvas {
+    width: 234px;
+    height: 234px;
+    image-rendering: pixelated;
+    display: block;
+  }
+  #w-zoom-lbl {
+    margin-top: 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: #0284c7;
+    text-transform: uppercase;
+  }
+
+  /* Indice rapido no relogio (toque no rodape) */
+  #w-picker {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 40;
+    background: rgba(8, 8, 10, 0.97);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 34px 20px 34px;
+    overflow-y: auto;
+  }
+  #w-picker.open { display: flex; }
+  .wp-head {
+    font-family: Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #71717a;
+    margin-bottom: 10px;
+  }
+  .wp-item {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+    border: 1px solid #2e2e36;
+    background: #141418;
+    color: #f4f4f5;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .wp-item.active { border-color: #ef4444; background: #1e1214; }
+  .wp-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; flex-shrink: 0; }
+  .wp-left { display: flex; align-items: center; }
+  .wp-close {
+    margin-top: 6px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: 1px solid #3f3f46;
+    background: #18181b;
+    color: #e4e4e7;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ========================================================================
+     MODO EDITOR (PC / CELULAR — Estetica Stage / Shield-ACK)
+     ======================================================================== */
+  #editor-view {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 18px 20px 34px;
+  }
+
+  .ed-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 18px;
+    background: #141418;
+    border: 1px solid #27272e;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .ed-brand { display: flex; align-items: center; gap: 12px; }
+  .ed-bar { width: 4px; height: 30px; border-radius: 999px; background: #0ea5e9; box-shadow: 0 0 14px rgba(14,165,233,0.65); }
+  .ed-brand h1 { margin: 0; font-family: Consolas, monospace; font-size: 17px; letter-spacing: 1px; color: #fff; }
+  .ed-brand p { margin: 2px 0 0 0; font-size: 11px; color: #71717a; }
+
+  .ed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid #3a3a44;
+    background: linear-gradient(180deg, #222229 0%, #17171c 100%);
+    color: #f4f4f5;
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: #52525b; }
+  .btn-red { background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: rgba(254,202,202,0.35); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+  .ed-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .ed-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #141418;
+    border: 1px solid #27272e;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0 0 12px 0;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #71717a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .deck-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .deck-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #0c0c0e;
+    border: 1px solid #27272e;
+    cursor: pointer;
+  }
+  .deck-row.active { border-color: #ef4444; background: #191113; }
+  .deck-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .deck-badge { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .deck-name { font-size: 13px; font-weight: 700; color: #f4f4f5; }
+  .deck-sub { font-size: 11px; color: #71717a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+  .deck-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.7px; }
+  .field input, .field select {
+    background: #09090b;
+    color: #f4f4f5;
+    border: 1px solid #2e2e36;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: #ef4444; }
+
+  .watch-col {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .watch-body {
+    width: 386px;
+    height: 386px;
+    border-radius: 50%;
+    padding: 13px;
+    background: linear-gradient(145deg, #3f3f46 0%, #18181b 40%, #09090b 75%, #27272a 100%);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.85), inset 0 2px 3px rgba(255,255,255,0.16);
+    margin: 8px 0 12px;
+  }
+
+  .watch-screen {
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #050506;
+  }
+
+  .watch-screen iframe {
+    width: 360px;
+    height: 360px;
+    border: 0;
+    display: block;
+    overflow: hidden;
+  }
+
+  .sync-box {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #0a0a0c;
+    border: 1px solid #27272e;
+    font-size: 11.5px;
+    color: #a1a1aa;
+    line-height: 1.45;
+  }
+
+  #sync-toast {
+    margin-top: 6px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #fcd34d;
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== VIEW DO RELOGIO (360x360) ==================== -->
+<div id="watch-view">
+  <div id="w-glow"></div>
+  <div id="w-ring"></div>
+  <svg id="w-arc-svg" viewBox="0 0 360 360" aria-hidden="true"></svg>
+
+  <div id="w-header">
+    <span id="w-dot"></span>
+    <span id="w-title">LUIZ ROMUALDO</span>
+  </div>
+
+  <button id="w-prev" class="w-nav" type="button" aria-label="Anterior">‹</button>
+
+  <div id="w-qr-wrap" title="Toque para ampliar">
+    <canvas id="w-qr-canvas"></canvas>
+  </div>
+
+  <button id="w-next" class="w-nav" type="button" aria-label="Próximo">›</button>
+
+  <div id="w-footer">
+    <div id="w-sub">shield-ack.com.br</div>
+    <div id="w-idx">1 / 12 · LISTA</div>
+  </div>
+
+  <div id="w-zoom">
+    <div id="w-zoom-top">LUIZ ROMUALDO</div>
+    <canvas id="w-zoom-canvas"></canvas>
+    <div id="w-zoom-lbl">LUIZ ROMUALDO · VOLTAR</div>
+  </div>
+
+  <div id="w-picker">
+    <div class="wp-head">Carteira QR</div>
+    <div id="wp-list" style="width:100%;"></div>
+    <button id="wp-close" class="wp-close" type="button">Fechar</button>
+  </div>
+</div>
+
+<!-- ==================== VIEW DO EDITOR (PC / CELULAR) ==================== -->
+<div id="editor-view">
+  <header class="ed-topbar">
+    <div class="ed-brand">
+      <div class="ed-bar"></div>
+      <div>
+        <h1>CARD PESSOAL · LUIZ ROMUALDO</h1>
+        <p>Carteira Pessoal de QR Codes 360×360 AMOLED · Separada da Shield-ACK</p>
+      </div>
+    </div>
+    <div class="ed-actions">
+      <a class="btn" href="index.html" target="_blank">Cartão Shield-ACK (/)</a>
+      <a class="btn" href="bio.html" target="_blank">Bio Shield-ACK (/bio)</a>
+      <a class="btn" href="?watch=1" target="_blank">Modo Relógio</a>
+      <button class="btn btn-red" id="btn-copy-sync" type="button">Copiar Link Sync pro Relógio</button>
+    </div>
+  </header>
+
+  <div class="ed-grid">
+    <div>
+      <section class="card">
+        <div class="card-title">
+          <span>Meus Cartões QR (<span id="card-count">0</span>)</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-red" id="btn-add-card" type="button">+ Novo Cartão</button>
+            <button class="btn btn-sm" id="btn-reset-defaults" type="button">Restaurar Padrão</button>
+          </div>
+        </div>
+        <div id="deck-list" class="deck-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>Editar Cartão Selecionado</span>
+          <button class="btn btn-sm" id="btn-del-card" type="button" style="color:#fca5a5;">Remover</button>
+        </div>
+        <div id="edit-form" class="form-grid"></div>
+      </section>
+    </div>
+
+    <aside class="card watch-col">
+      <div class="card-title" style="width:100%;margin-bottom:4px;">
+        <span>Prévia 360×360 (Escaneie com o celular!)</span>
+        <span style="color:#fca5a5;">LIVE</span>
+      </div>
+      <div class="watch-body">
+        <div class="watch-screen">
+          <iframe id="preview-frame" scrolling="no" title="Prévia Card-ACK"></iframe>
+        </div>
+      </div>
+      <div class="sync-box">
+        <strong>Dica pro evento:</strong> teste apontando a câmera do seu celular direto pra prévia acima.
+        Quando editar cartões aqui, clique em <strong>Copiar Link Sync</strong> e abra o link no relógio para atualizar tudo offline no <code>localStorage</code>.
+        <div id="sync-toast"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="qr.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'card_ack_pessoal_v1';
+
+  function getDefaultCards() {
+    return [
+      {
+        id: 'wa-pessoal',
+        type: 'whatsapp',
+        title: 'WhatsApp',
+        subtitle: '(14) 99791-1918 · Luiz',
+        color: '#22c55e',
+        data: { phone: '5514997911918', message: 'Oi Luiz! Tudo bem?' }
+      },
+      {
+        id: 'vcard-pessoal',
+        type: 'vcard',
+        title: 'Salvar Contato',
+        subtitle: 'Luiz Romualdo',
+        color: '#0ea5e9',
+        data: {
+          name: 'Luiz Romualdo',
+          org: 'Shield-ACK',
+          title: 'Consultoria em Ciberseguranca',
+          phone: '+5514997911918',
+          email: 'contato@shield-ack.com.br',
+          url: 'https://www.linkedin.com/in/luizhenrique51987/'
+        }
+      },
+      {
+        id: 'insta-pessoal',
+        type: 'link',
+        title: 'Instagram',
+        subtitle: '@luiz.henrique51987',
+        color: '#f43f5e',
+        data: { url: 'https://www.instagram.com/luiz.henrique51987/' }
+      },
+      {
+        id: 'linkedin-pessoal',
+        type: 'link',
+        title: 'LinkedIn',
+        subtitle: 'in/luizhenrique51987',
+        color: '#0ea5e9',
+        data: { url: 'https://www.linkedin.com/in/luizhenrique51987/' }
+      },
+      {
+        id: 'github',
+        type: 'link',
+        title: 'GitHub',
+        subtitle: 'lorocks51987',
+        color: '#a1a1aa',
+        data: { url: 'https://github.com/lorocks51987' }
+      },
+      {
+        id: 'lattes',
+        type: 'link',
+        title: 'Lattes CNPq',
+        subtitle: 'Currículo Acadêmico',
+        color: '#38bdf8',
+        data: { url: 'http://lattes.cnpq.br/5180548651700028' }
+      },
+      {
+        id: 'pix',
+        type: 'pix',
+        title: 'PIX Pessoal',
+        subtitle: 'Luiz Romualdo · Chave aleatória',
+        color: '#14b8a6',
+        data: {
+          key: 'cb2c97e0-0d15-4492-995f-5e336659893e',
+          name: 'Luiz Romualdo',
+          city: 'Marilia',
+          amount: ''
+        }
+      },
+      {
+        id: 'wifi',
+        type: 'wifi',
+        title: 'Wi-Fi',
+        subtitle: 'Way_Valeria_5G',
+        color: '#3b82f6',
+        data: { ssid: 'Way_Valeria_5G', password: '', security: 'WPA' }
+      }
+    ];
+  }
+
+  function decodeSyncHash() {
+    try {
+      var h = location.hash || '';
+      if (h.indexOf('#w=') !== 0) return null;
+      var b64 = h.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var jsonStr = new TextDecoder('utf-8').decode(bytes);
+      var arr = JSON.parse(jsonStr);
+      if (Array.isArray(arr) && arr.length > 0) return arr;
+    } catch (e) {}
+    return null;
+  }
+
+  function encodeSyncHash(arr) {
+    var jsonStr = JSON.stringify(arr);
+    var bytes = new TextEncoder().encode(jsonStr);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return '#w=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function loadCards() {
+    var fromHash = decodeSyncHash();
+    if (fromHash) {
+      saveCards(fromHash);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      return fromHash;
+    }
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+    } catch (e) {}
+    var defs = getDefaultCards();
+    saveCards(defs);
+    return defs;
+  }
+
+  function saveCards(arr) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  var cards = loadCards();
+  var activeIdx = 0;
+
+  // Decide modo: relogio (Tizen/Watch ou tela <= 480px ou ?watch=1) vs editor (PC/tablet)
+  var qs = location.search || '';
+  var forceWatch = qs.indexOf('watch=1') !== -1;
+  var forceEdit = qs.indexOf('edit=1') !== -1;
+  var isPreview = qs.indexOf('preview=1') !== -1;
+  var ua = navigator.userAgent || '';
+  var isTizenWatch = /Tizen|SM-R|Galaxy Watch/i.test(ua);
+  var minViewport = Math.min(window.innerWidth || 360, window.innerHeight || 360);
+  var minScreen = Math.min((window.screen && window.screen.width) || 999, (window.screen && window.screen.height) || 999);
+  var isWatchMode = forceWatch || (!forceEdit && (isTizenWatch || minViewport <= 480 || minScreen <= 480));
+
+  // =========================================================================
+  // MODO RELOGIO (360x360)
+  // =========================================================================
+  if (isWatchMode) {
+    document.documentElement.className += ' watch-mode' + (isPreview ? ' watch-preview' : '');
+    document.body.className += ' watch-mode' + (isPreview ? ' watch-preview' : '');
+
+    var wRing = document.getElementById('w-ring');
+    var wArcSvg = document.getElementById('w-arc-svg');
+    var wGlow = document.getElementById('w-glow');
+    var wHeader = document.getElementById('w-header');
+    var wDot = document.getElementById('w-dot');
+    var wTitle = document.getElementById('w-title');
+    var wSub = document.getElementById('w-sub');
+    var wIdx = document.getElementById('w-idx');
+    var wQrWrap = document.getElementById('w-qr-wrap');
+    var wCanvas = document.getElementById('w-qr-canvas');
+    var wZoom = document.getElementById('w-zoom');
+    var wZoomTop = document.getElementById('w-zoom-top');
+    var wZoomCanvas = document.getElementById('w-zoom-canvas');
+    var wZoomLbl = document.getElementById('w-zoom-lbl');
+    var wPicker = document.getElementById('w-picker');
+    var wpList = document.getElementById('wp-list');
+
+    function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+    function polarToXY(cx, cy, r, deg) {
+      var rad = (deg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function arcPath(cx, cy, r, startDeg, endDeg) {
+      var s = polarToXY(cx, cy, r, startDeg);
+      var e = polarToXY(cx, cy, r, endDeg);
+      var large = (endDeg - startDeg) > 180 ? 1 : 0;
+      return 'M ' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + e.x.toFixed(1) + ' ' + e.y.toFixed(1);
+    }
+
+    function renderArcRing(total, current, activeColor) {
+      if (!wArcSvg || total < 1) return;
+      var step = 360 / total;
+      var gap = Math.min(6, step * 0.22);
+      var html = '';
+      for (var i = 0; i < total; i++) {
+        var a0 = i * step + gap / 2;
+        var a1 = (i + 1) * step - gap / 2;
+        if (a1 <= a0) a1 = a0 + 2;
+        var isAct = (i === current);
+        var stroke = isAct ? activeColor : 'rgba(255,255,255,0.16)';
+        var sw = isAct ? 6.5 : 3.5;
+        html += '<path d="' + arcPath(180, 180, 175, a0, a1) + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+      }
+      wArcSvg.innerHTML = html;
+    }
+
+    function renderWatch(dir) {
+      if (!cards.length) return;
+      if (activeIdx < 0) activeIdx = cards.length - 1;
+      if (activeIdx >= cards.length) activeIdx = 0;
+      var card = cards[activeIdx];
+      var col = card.color || '#ef4444';
+
+      wRing.style.boxShadow = 'inset 0 0 28px ' + col + '44';
+      renderArcRing(cards.length, activeIdx, col);
+      wGlow.style.background = 'radial-gradient(circle at 50% 50%, ' + col + '33 0%, rgba(5,5,6,0) 74%)';
+      wHeader.style.borderColor = col + 'aa';
+      wDot.style.background = col;
+      wTitle.textContent = card.title || 'QR Code';
+      wSub.textContent = card.subtitle || '';
+      wIdx.textContent = (activeIdx + 1) + ' / ' + cards.length + ' · LISTA';
+
+      if (dir) {
+        wQrWrap.classList.remove('anim-next', 'anim-prev');
+        void wQrWrap.offsetWidth;
+        wQrWrap.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+      }
+
+      var payload = CardQR.buildCardPayload(card);
+      if (payload) {
+        try {
+          CardQR.renderToCanvas(wCanvas, payload, 202);
+          CardQR.renderToCanvas(wZoomCanvas, payload, 234);
+          wZoomTop.textContent = card.title || 'QR CODE';
+          wZoomLbl.textContent = 'LUIZ ROMUALDO · VOLTAR';
+        } catch (err) {
+          wSub.textContent = 'QR muito longo';
+        }
+      } else {
+        var ctx = wCanvas.getContext('2d');
+        wCanvas.width = 202; wCanvas.height = 202;
+        wCanvas.style.width = '202px'; wCanvas.style.height = '202px';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 202, 202);
+        ctx.fillStyle = '#18181b'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Configure no editor', 101, 106);
+      }
+    }
+
+    function stepCard(delta) {
+      if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
+      activeIdx = (activeIdx + delta + cards.length) % cards.length;
+      vibrate(20);
+      renderWatch(delta);
+    }
+
+    document.getElementById('w-prev').addEventListener('click', function () { stepCard(-1); }, false);
+    document.getElementById('w-next').addEventListener('click', function () { stepCard(1); }, false);
+
+    // Zoom maximo ao tocar no QR
+    document.getElementById('w-qr-wrap').addEventListener('click', function () {
+      vibrate(25);
+      wZoom.classList.add('open');
+    }, false);
+    wZoom.addEventListener('click', function () {
+      wZoom.classList.remove('open');
+    }, false);
+
+    // Lista / Indice rapido ao tocar no rodape
+    document.getElementById('w-footer').addEventListener('click', function () {
+      wpList.innerHTML = '';
+      for (var i = 0; i < cards.length; i++) {
+        (function (idx, c) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wp-item' + (idx === activeIdx ? ' active' : '');
+          btn.innerHTML = '<span class="wp-left"><span class="wp-dot" style="background:' + (c.color || '#ef4444') + '"></span>' + (c.title || 'QR') + '</span><span style="color:#71717a;font-size:11px;">' + (idx + 1) + '</span>';
+          btn.addEventListener('click', function () {
+            activeIdx = idx;
+            wPicker.classList.remove('open');
+            vibrate(22);
+            renderWatch();
+          }, false);
+          wpList.appendChild(btn);
+        })(i, cards[i]);
+      }
+      wPicker.classList.add('open');
+    }, false);
+    document.getElementById('wp-close').addEventListener('click', function () { wPicker.classList.remove('open'); }, false);
+
+    // Swipe esquerda/direita no relogio
+    var sx = 0, sy = 0, st = 0;
+    var wv = document.getElementById('watch-view');
+    wv.addEventListener('touchstart', function (e) {
+      if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
+      if (e.touches && e.touches.length === 1) {
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+      }
+    }, { passive: true });
+    wv.addEventListener('touchend', function (e) {
+      if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
+      if (!e.changedTouches || e.changedTouches.length < 1) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      var dy = e.changedTouches[0].clientY - sy;
+      if ((Date.now() - st) < 650 && Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) {
+        stepCard(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Coroa / Anel capacitivo giratorio (rotarydetent + wheel + scroll Tizen 5.5)
+    var lastBezel = 0;
+    function onBezel(dir) {
+      if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
+      var now = Date.now();
+      if ((now - lastBezel) < 240) return;
+      lastBezel = now;
+      stepCard(dir === 'CW' ? 1 : -1);
+    }
+    document.addEventListener('rotarydetent', function (e) {
+      if (e && e.detail && e.detail.direction) onBezel(e.detail.direction);
+    }, false);
+    window.addEventListener('wheel', function (e) {
+      if (!e || e.deltaY === 0) return;
+      if (wPicker.classList.contains('open')) return;
+      try { e.preventDefault(); } catch (err) {}
+      onBezel(e.deltaY > 0 ? 'CW' : 'CCW');
+    }, { passive: false });
+
+    if (!isPreview) {
+      var scrollReady = false, ignoringScroll = false, lastScrollY = 0, scrollAnchor = 360, recenterTimer = null;
+      function recenterScroll() {
+        ignoringScroll = true;
+        scrollAnchor = Math.max(180, Math.floor(window.innerHeight || 360));
+        window.scrollTo(0, scrollAnchor);
+        setTimeout(function () {
+          lastScrollY = window.pageYOffset;
+          ignoringScroll = false;
+          scrollReady = true;
+        }, 160);
+      }
+      recenterScroll();
+      window.addEventListener('load', function () { recenterScroll(); setTimeout(recenterScroll, 320); }, false);
+      window.addEventListener('resize', recenterScroll, false);
+      window.addEventListener('scroll', function () {
+        var y = window.pageYOffset;
+        if (!scrollReady || ignoringScroll) { lastScrollY = y; return; }
+        var diff = y - lastScrollY;
+        lastScrollY = y;
+        if (Math.abs(diff) >= 10) onBezel(diff > 0 ? 'CW' : 'CCW');
+        clearTimeout(recenterTimer);
+        if (y < 140 || y > (scrollAnchor * 2 - 140)) recenterTimer = setTimeout(recenterScroll, 360);
+      }, { passive: true });
+    }
+
+    // Sincronizacao ao vivo quando rodando dentro do iframe do Editor
+    window.addEventListener('message', function (ev) {
+      if (ev.data && ev.data.type === 'preview-sync') {
+        cards = ev.data.cards || cards;
+        activeIdx = typeof ev.data.activeIdx === 'number' ? ev.data.activeIdx : activeIdx;
+        renderWatch();
+      }
+    }, false);
+
+    renderWatch();
+  } else {
+    // =======================================================================
+    // MODO EDITOR (PC / CELULAR)
+    // =======================================================================
+    document.documentElement.className += ' editor-mode';
+    document.body.className += ' editor-mode';
+    var deckList = document.getElementById('deck-list');
+    var editForm = document.getElementById('edit-form');
+    var cardCount = document.getElementById('card-count');
+    var previewFrame = document.getElementById('preview-frame');
+    previewFrame.src = 'pessoal.html?watch=1&preview=1';
+    var syncToast = document.getElementById('sync-toast');
+
+    function syncPreview() {
+      saveCards(cards);
+      try {
+        previewFrame.contentWindow.postMessage({ type: 'preview-sync', cards: cards, activeIdx: activeIdx }, '*');
+      } catch (e) {}
+    }
+
+    function renderDeck() {
+      cardCount.textContent = String(cards.length);
+      deckList.innerHTML = '';
+      for (var i = 0; i < cards.length; i++) {
+        (function (idx, c) {
+          var row = document.createElement('div');
+          row.className = 'deck-row' + (idx === activeIdx ? ' active' : '');
+          row.innerHTML =
+            '<div class="deck-row-left">' +
+              '<span class="deck-badge" style="background:' + (c.color || '#ef4444') + '"></span>' +
+              '<div><div class="deck-name">' + (idx + 1) + '. ' + (c.title || 'Sem título') + '</div>' +
+              '<div class="deck-sub">' + (c.subtitle || c.type) + '</div></div>' +
+            '</div>' +
+            '<div class="deck-btns">' +
+              '<button class="btn btn-sm" data-mv="-1" type="button">↑</button>' +
+              '<button class="btn btn-sm" data-mv="1" type="button">↓</button>' +
+            '</div>';
+          row.addEventListener('click', function () {
+            activeIdx = idx;
+            renderDeck();
+            renderForm();
+            syncPreview();
+          });
+          var mvBtns = row.querySelectorAll('[data-mv]');
+          for (var b = 0; b < mvBtns.length; b++) {
+            (function (btn) {
+              btn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var d = Number(btn.getAttribute('data-mv'));
+                var ni = idx + d;
+                if (ni < 0 || ni >= cards.length) return;
+                var tmp = cards[idx]; cards[idx] = cards[ni]; cards[ni] = tmp;
+                activeIdx = ni;
+                renderDeck();
+                renderForm();
+                syncPreview();
+              });
+            })(mvBtns[b]);
+          }
+          deckList.appendChild(row);
+        })(i, cards[i]);
+      }
+    }
+
+    function addField(label, val, onChange, full, type) {
+      var wrap = document.createElement('div');
+      wrap.className = 'field' + (full ? ' full' : '');
+      var lbl = document.createElement('label');
+      lbl.textContent = label;
+      var inp = document.createElement('input');
+      inp.type = type || 'text';
+      inp.value = val || '';
+      inp.addEventListener('input', function () { onChange(inp.value); renderDeck(); syncPreview(); });
+      wrap.appendChild(lbl);
+      wrap.appendChild(inp);
+      editForm.appendChild(wrap);
+    }
+
+    function renderForm() {
+      editForm.innerHTML = '';
+      if (!cards[activeIdx]) return;
+      var c = cards[activeIdx];
+      c.data = c.data || {};
+
+      // Seletor de tipo
+      var tWrap = document.createElement('div');
+      tWrap.className = 'field';
+      tWrap.innerHTML = '<label>Tipo</label><select>' +
+        '<option value="link">Link / Rede Social</option>' +
+        '<option value="pix">PIX (BR Code)</option>' +
+        '<option value="whatsapp">WhatsApp</option>' +
+        '<option value="wifi">Wi-Fi</option>' +
+        '<option value="vcard">Contato (vCard)</option>' +
+      '</select>';
+      var sel = tWrap.querySelector('select');
+      sel.value = c.type || 'link';
+      sel.addEventListener('change', function () {
+        c.type = sel.value;
+        renderForm();
+        renderDeck();
+        syncPreview();
+      });
+      editForm.appendChild(tWrap);
+
+      addField('Cor do Anel', c.color || '#ef4444', function (v) { c.color = v; }, false, 'color');
+      addField('Título (no topo do relógio)', c.title, function (v) { c.title = v; });
+      addField('Subtítulo (embaixo do QR)', c.subtitle, function (v) { c.subtitle = v; });
+
+      if (c.type === 'link') {
+        addField('URL ou @instagram', c.data.url, function (v) { c.data.url = v; }, true);
+      } else if (c.type === 'pix') {
+        addField('Chave PIX (CPF, E-mail, Celular ou Aleatória)', c.data.key, function (v) { c.data.key = v; }, true);
+        addField('Nome do Recebedor', c.data.name, function (v) { c.data.name = v; });
+        addField('Cidade', c.data.city, function (v) { c.data.city = v; });
+        addField('Valor fixo (opcional, ex: 50.00)', c.data.amount, function (v) { c.data.amount = v; }, true);
+      } else if (c.type === 'whatsapp') {
+        addField('Número com DDD (ex: 5514997911918)', c.data.phone, function (v) { c.data.phone = v; }, true);
+        addField('Mensagem inicial (opcional)', c.data.message, function (v) { c.data.message = v; }, true);
+      } else if (c.type === 'wifi') {
+        addField('Nome da Rede (SSID)', c.data.ssid, function (v) { c.data.ssid = v; });
+        addField('Senha do Wi-Fi', c.data.password, function (v) { c.data.password = v; });
+      } else if (c.type === 'vcard') {
+        addField('Nome Completo', c.data.name, function (v) { c.data.name = v; });
+        addField('Empresa', c.data.org, function (v) { c.data.org = v; });
+        addField('Cargo / Área', c.data.title, function (v) { c.data.title = v; });
+        addField('Telefone (+55...)', c.data.phone, function (v) { c.data.phone = v; });
+        addField('E-mail', c.data.email, function (v) { c.data.email = v; });
+        addField('Site', c.data.url, function (v) { c.data.url = v; });
+      }
+    }
+
+    document.getElementById('btn-add-card').addEventListener('click', function () {
+      cards.push({ id: 'c-' + Date.now(), type: 'link', title: 'Novo QR', subtitle: 'Link', color: '#ef4444', data: { url: 'https://' } });
+      activeIdx = cards.length - 1;
+      renderDeck(); renderForm(); syncPreview();
+    });
+
+    document.getElementById('btn-del-card').addEventListener('click', function () {
+      if (cards.length <= 1) return;
+      cards.splice(activeIdx, 1);
+      if (activeIdx >= cards.length) activeIdx = cards.length - 1;
+      renderDeck(); renderForm(); syncPreview();
+    });
+
+    document.getElementById('btn-reset-defaults').addEventListener('click', function () {
+      cards = getDefaultCards();
+      activeIdx = 0;
+      renderDeck(); renderForm(); syncPreview();
+    });
+
+    document.getElementById('btn-copy-sync').addEventListener('click', function () {
+      var base = location.origin + location.pathname;
+      var link = base + '?watch=1' + encodeSyncHash(cards);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(function () {
+          syncToast.textContent = 'Link Sync copiado! Abra no relógio para atualizar todos os ' + cards.length + ' cartões.';
+          setTimeout(function () { syncToast.textContent = ''; }, 5000);
+        });
+      }
+    });
+
+    previewFrame.addEventListener('load', syncPreview);
+    renderDeck();
+    renderForm();
+  }
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

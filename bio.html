@@ -20,10 +20,7 @@
     padding: 24px 16px 40px;
   }
 
-  .wrap {
-    max-width: 440px;
-    margin: 0 auto;
-  }
+  .wrap { max-width: 440px; margin: 0 auto; }
 
   .hero {
     background: linear-gradient(180deg, #141418 0%, #0d0d11 100%);
@@ -45,12 +42,7 @@
     justify-content: center;
   }
 
-  .logo-banner img {
-    width: 100%;
-    max-width: 260px;
-    height: auto;
-    display: block;
-  }
+  .logo-banner img { width: 100%; max-width: 260px; height: auto; display: block; }
 
   .logo-slogan {
     margin-top: 8px;
@@ -62,78 +54,41 @@
     text-transform: uppercase;
   }
 
-  .hero-body {
-    padding: 20px 20px 22px;
-  }
+  .hero-body { padding: 20px 20px 22px; }
+  h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; }
+  .role { margin: 5px 0 18px; font-size: 13.5px; font-weight: 600; color: #d4d4d8; }
 
-  h1 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
-    color: #ffffff;
-  }
-
-  .role {
-    margin: 5px 0 18px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #d4d4d8;
-  }
-
-  .cta-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
+  .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    font-size: 13.5px;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid #3f3f46;
-    background: #1c1c22;
-    color: #f4f4f5;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 1px solid #3f3f46;
+    background: #1c1c22; color: #f4f4f5;
   }
-
   .cta.primary {
     background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-    border-color: rgba(254, 202, 202, 0.35);
-    color: #ffffff;
+    border-color: rgba(254, 202, 202, 0.35); color: #ffffff;
     box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+  }
+  .cta.gold {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border-color: rgba(254, 243, 199, 0.35); color: #09090b;
   }
 
   .sec-title {
     margin: 18px 4px 8px;
     font-family: Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    color: #71717a;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.8px;
+    text-transform: uppercase; color: #71717a;
   }
 
   .link-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px;
-    margin-bottom: 9px;
-    border-radius: 14px;
-    background: #141418;
-    border: 1px solid #27272e;
-    text-decoration: none;
-    color: #f4f4f5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; margin-bottom: 9px; border-radius: 14px;
+    background: #141418; border: 1px solid #27272e;
+    text-decoration: none; color: #f4f4f5;
     transition: border-color 0.15s ease, transform 0.1s ease;
   }
-
   .link-card:hover { border-color: #ef4444; }
   .link-card:active { transform: scale(0.985); }
 
@@ -144,11 +99,8 @@
   .lc-arr { color: #52525b; font-size: 18px; font-weight: 700; }
 
   .foot {
-    margin-top: 22px;
-    text-align: center;
-    font-family: Consolas, monospace;
-    font-size: 11px;
-    color: #52525b;
+    margin-top: 22px; text-align: center;
+    font-family: Consolas, monospace; font-size: 11px; color: #52525b; line-height: 1.5;
   }
 </style>
 </head>
@@ -160,15 +112,41 @@
       <div class="logo-slogan">Conhecimento que protege</div>
     </div>
     <div class="hero-body">
-      <h1>Luiz Romualdo</h1>
+      <h1>Shield-ACK Tecnologia</h1>
       <div class="role">Consultoria em Cibersegurança · AppSec &amp; DevSecOps</div>
 
       <div class="cta-row">
         <button id="btn-save-vcf" class="cta primary" type="button">Salvar Contato</button>
-        <a class="cta" href="https://wa.me/5514997911918?text=Ol%C3%A1!%20Gostaria%20de%20saber%20mais%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">WhatsApp</a>
+        <a class="cta gold" href="https://g.page/r/CaqhEiMJfJW6EAE/review" target="_blank" rel="noopener">★ Avaliar Google</a>
       </div>
     </div>
   </section>
+
+  <div class="sec-title">WhatsApp Direto · Equipe</div>
+
+  <a class="link-card" href="https://wa.me/5514997911918?text=Oi%20Luiz!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#22c55e;"></span>
+      <div><div class="lc-title">Luiz Romualdo</div><div class="lc-sub">(14) 99791-1918 · WhatsApp</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://wa.me/5514991861510?text=Oi%20Prof.%20Evandro!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#10b981;"></span>
+      <div><div class="lc-title">Prof. Evandro</div><div class="lc-sub">(14) 99186-1510 · WhatsApp</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://wa.me/5514996566120?text=Oi%20Fernando!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#14b8a6;"></span>
+      <div><div class="lc-title">Fernando Matsuhashi</div><div class="lc-sub">(14) 99656-6120 · WhatsApp</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
 
   <div class="sec-title">Canais Oficiais · Shield-ACK</div>
 
@@ -176,6 +154,14 @@
     <div class="lc-left">
       <span class="lc-dot" style="background:#ef4444;"></span>
       <div><div class="lc-title">Site Oficial Shield-ACK</div><div class="lc-sub">shield-ack.com.br</div></div>
+    </div>
+    <span class="lc-arr">›</span>
+  </a>
+
+  <a class="link-card" href="https://www.linkedin.com/company/shield-ack" target="_blank" rel="noopener">
+    <div class="lc-left">
+      <span class="lc-dot" style="background:#0ea5e9;"></span>
+      <div><div class="lc-title">LinkedIn Shield-ACK</div><div class="lc-sub">linkedin.com/company/shield-ack</div></div>
     </div>
     <span class="lc-arr">›</span>
   </a>
@@ -196,10 +182,10 @@
     <span class="lc-arr">›</span>
   </a>
 
-  <a class="link-card" href="https://www.linkedin.com/company/shield-ack" target="_blank" rel="noopener">
+  <a class="link-card" href="https://maps.google.com/?q=Shield-Ack+Tecnologia+Ltda,+R.+Pedro+Alpino,+401,+Marilia+-+SP" target="_blank" rel="noopener">
     <div class="lc-left">
-      <span class="lc-dot" style="background:#0ea5e9;"></span>
-      <div><div class="lc-title">LinkedIn Shield-ACK</div><div class="lc-sub">linkedin.com/company/shield-ack</div></div>
+      <span class="lc-dot" style="background:#3b82f6;"></span>
+      <div><div class="lc-title">Localização (Google Maps)</div><div class="lc-sub">R. Pedro Alpino, 401 - Jardim Araxá, Marília - SP</div></div>
     </div>
     <span class="lc-arr">›</span>
   </a>
@@ -212,7 +198,7 @@
     <span class="lc-arr">›</span>
   </a>
 
-  <div class="foot">SHIELD-ACK · MARÍLIA, SP · CONHECIMENTO QUE PROTEGE</div>
+  <div class="foot">SHIELD-ACK TECNOLOGIA LTDA<br>R. Pedro Alpino, 401 - Jardim Araxá, Marília - SP · 17525-030</div>
 </div>
 
 <script>
@@ -222,11 +208,12 @@ document.getElementById('btn-save-vcf').addEventListener('click', function () {
     'VERSION:3.0',
     'N:Romualdo;Luiz;;;',
     'FN:Luiz Romualdo - Shield-ACK',
-    'ORG:Shield-ACK',
+    'ORG:Shield-ACK Tecnologia Ltda',
     'TITLE:Consultoria em Ciberseguranca',
     'TEL;TYPE=CELL:+5514997911918',
     'EMAIL:contato@shield-ack.com.br',
     'URL:https://shield-ack.com.br/',
+    'ADR;TYPE=WORK:;;R. Pedro Alpino, 401 - Jardim Araxa;Marilia;SP;17525-030;Brasil',
     'END:VCARD'
   ].join('\r\n');
   var blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
