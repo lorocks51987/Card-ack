@@ -17,7 +17,7 @@
     background-image: radial-gradient(ellipse 68% 45% at 50% -5%, rgba(239, 68, 68, 0.18) 0%, transparent 70%);
     color: #f4f4f5;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    padding: 24px 16px 40px;
+    padding: 24px 16px 44px;
   }
 
   .wrap { max-width: 440px; margin: 0 auto; }
@@ -54,7 +54,7 @@
     text-transform: uppercase;
   }
 
-  .hero-body { padding: 20px 20px 22px; }
+  .hero-body { padding: 20px 18px 22px; }
   h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; }
   .role { margin: 5px 0 18px; font-size: 13.5px; font-weight: 600; color: #d4d4d8; }
 
@@ -83,9 +83,33 @@
     text-transform: uppercase; color: #71717a;
   }
 
+  .team-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .team-row .link-card { flex: 1; margin-bottom: 0; }
+
+  .vcf-mini {
+    border: 1px solid #2e2e36;
+    background: #141418;
+    color: #e4e4e7;
+    border-radius: 14px;
+    padding: 0 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vcf-mini:hover { border-color: #ef4444; color: #ffffff; }
+
   .link-card {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 16px; margin-bottom: 9px; border-radius: 14px;
+    padding: 13px 15px; margin-bottom: 9px; border-radius: 14px;
     background: #141418; border: 1px solid #27272e;
     text-decoration: none; color: #f4f4f5;
     transition: border-color 0.15s ease, transform 0.1s ease;
@@ -93,14 +117,28 @@
   .link-card:hover { border-color: #ef4444; }
   .link-card:active { transform: scale(0.985); }
 
-  .lc-left { display: flex; align-items: center; gap: 12px; }
+  .lc-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .lc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .lc-title { font-size: 15px; font-weight: 700; }
+  .lc-title { font-size: 14.5px; font-weight: 700; }
   .lc-sub { font-size: 12px; color: #a1a1aa; margin-top: 2px; }
-  .lc-arr { color: #52525b; font-size: 18px; font-weight: 700; }
+  .lc-arr { color: #52525b; font-size: 18px; font-weight: 700; margin-left: 8px; }
+
+  .share-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid #2e2e36;
+    background: #141418;
+    color: #d4d4d8;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .share-btn:hover { border-color: #ef4444; color: #fff; }
 
   .foot {
-    margin-top: 22px; text-align: center;
+    margin-top: 18px; text-align: center;
     font-family: Consolas, monospace; font-size: 11px; color: #52525b; line-height: 1.5;
   }
 </style>
@@ -125,29 +163,38 @@
 
   <div class="sec-title">WhatsApp Direto · Equipe</div>
 
-  <a class="link-card" href="https://wa.me/5514997911918?text=Oi%20Luiz!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
-    <div class="lc-left">
-      <span class="lc-dot" style="background:#22c55e;"></span>
-      <div><div class="lc-title">Luiz Romualdo</div><div class="lc-sub">(14) 99791-1918 · WhatsApp</div></div>
-    </div>
-    <span class="lc-arr">›</span>
-  </a>
+  <div class="team-row">
+    <a class="link-card" href="https://wa.me/5514997911918?text=Oi%20Luiz!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
+      <div class="lc-left">
+        <span class="lc-dot" style="background:#22c55e;"></span>
+        <div><div class="lc-title">Luiz Romualdo</div><div class="lc-sub">(14) 99791-1918 · WhatsApp</div></div>
+      </div>
+      <span class="lc-arr">›</span>
+    </a>
+    <button class="vcf-mini" type="button" data-vcf="luiz" title="Salvar contato Luiz">+ VCF</button>
+  </div>
 
-  <a class="link-card" href="https://wa.me/5514991861510?text=Oi%20Prof.%20Evandro!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
-    <div class="lc-left">
-      <span class="lc-dot" style="background:#10b981;"></span>
-      <div><div class="lc-title">Prof. Evandro</div><div class="lc-sub">(14) 99186-1510 · WhatsApp</div></div>
-    </div>
-    <span class="lc-arr">›</span>
-  </a>
+  <div class="team-row">
+    <a class="link-card" href="https://wa.me/5514991861510?text=Oi%20Prof.%20Evandro!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
+      <div class="lc-left">
+        <span class="lc-dot" style="background:#10b981;"></span>
+        <div><div class="lc-title">Prof. Evandro</div><div class="lc-sub">(14) 99186-1510 · WhatsApp</div></div>
+      </div>
+      <span class="lc-arr">›</span>
+    </a>
+    <button class="vcf-mini" type="button" data-vcf="evandro" title="Salvar contato Prof. Evandro">+ VCF</button>
+  </div>
 
-  <a class="link-card" href="https://wa.me/5514996566120?text=Oi%20Fernando!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
-    <div class="lc-left">
-      <span class="lc-dot" style="background:#14b8a6;"></span>
-      <div><div class="lc-title">Fernando Matsuhashi</div><div class="lc-sub">(14) 99656-6120 · WhatsApp</div></div>
-    </div>
-    <span class="lc-arr">›</span>
-  </a>
+  <div class="team-row">
+    <a class="link-card" href="https://wa.me/5514996566120?text=Oi%20Fernando!%20Sou%20(seu%20nome)%2C%20vim%20de%20(onde%20nos%20conhecemos)%20para%20conversar%20sobre%20a%20Shield-ACK." target="_blank" rel="noopener">
+      <div class="lc-left">
+        <span class="lc-dot" style="background:#14b8a6;"></span>
+        <div><div class="lc-title">Fernando Matsuhashi</div><div class="lc-sub">(14) 99656-6120 · WhatsApp</div></div>
+      </div>
+      <span class="lc-arr">›</span>
+    </a>
+    <button class="vcf-mini" type="button" data-vcf="fernando" title="Salvar contato Fernando Matsuhashi">+ VCF</button>
+  </div>
 
   <div class="sec-title">Canais Oficiais · Shield-ACK</div>
 
@@ -199,32 +246,64 @@
     <span class="lc-arr">›</span>
   </a>
 
+  <button id="btn-share-bio" class="share-btn" type="button">Compartilhar Cartão da Shield-ACK</button>
+
   <div class="foot">SHIELD-ACK TECNOLOGIA LTDA<br>R. Pedro Alpino, 401 - Jardim Araxá, Marília - SP · 17525-030</div>
 </div>
 
 <script>
-document.getElementById('btn-save-vcf').addEventListener('click', function () {
-  var vcf = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    'N:Romualdo;Luiz;;;',
-    'FN:Luiz Romualdo - Shield-ACK',
-    'ORG:Shield-ACK Tecnologia Ltda',
-    'TITLE:Consultoria em Ciberseguranca',
-    'TEL;TYPE=CELL:+5514997911918',
-    'EMAIL:contato@shield-ack.com.br',
-    'URL:https://shield-ack.com.br/',
-    'ADR;TYPE=WORK:;;R. Pedro Alpino, 401 - Jardim Araxa;Marilia;SP;17525-030;Brasil',
-    'END:VCARD'
-  ].join('\r\n');
-  var blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'Shield-ACK-Luiz-Romualdo.vcf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-});
+(function () {
+  var TEAM = {
+    luiz: { n: 'Romualdo;Luiz;;;', fn: 'Luiz Romualdo - Shield-ACK', tel: '+5514997911918', file: 'Shield-ACK-Luiz-Romualdo.vcf' },
+    evandro: { n: 'Evandro;Prof.;;;', fn: 'Prof. Evandro - Shield-ACK', tel: '+5514991861510', file: 'Shield-ACK-Prof-Evandro.vcf' },
+    fernando: { n: 'Matsuhashi;Fernando;;;', fn: 'Fernando Matsuhashi - Shield-ACK', tel: '+5514996566120', file: 'Shield-ACK-Fernando-Matsuhashi.vcf' }
+  };
+
+  function downloadVcf(key) {
+    var p = TEAM[key] || TEAM.luiz;
+    var vcf = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      'N:' + p.n,
+      'FN:' + p.fn,
+      'ORG:Shield-ACK Tecnologia Ltda',
+      'TITLE:Consultoria em Ciberseguranca',
+      'TEL;TYPE=CELL:' + p.tel,
+      'EMAIL:contato@shield-ack.com.br',
+      'URL:https://shield-ack.com.br/',
+      'ADR;TYPE=WORK:;;R. Pedro Alpino, 401 - Jardim Araxa;Marilia;SP;17525-030;Brasil',
+      'END:VCARD'
+    ].join('\r\n');
+    var blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = p.file;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  document.getElementById('btn-save-vcf').addEventListener('click', function () { downloadVcf('luiz'); });
+  var btns = document.querySelectorAll('[data-vcf]');
+  for (var i = 0; i < btns.length; i++) {
+    (function (b) {
+      b.addEventListener('click', function () { downloadVcf(b.getAttribute('data-vcf')); });
+    })(btns[i]);
+  }
+
+  var shareBtn = document.getElementById('btn-share-bio');
+  shareBtn.addEventListener('click', function () {
+    var url = location.href;
+    if (navigator.share) {
+      navigator.share({ title: 'Shield-ACK — Consultoria em Cibersegurança', text: 'Canais oficiais da Shield-ACK', url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () {
+        shareBtn.textContent = 'Link copiado!';
+        setTimeout(function () { shareBtn.textContent = 'Compartilhar Cartão da Shield-ACK'; }, 2500);
+      });
+    }
+  });
+})();
 </script>
 </body>
 </html>

@@ -319,6 +319,23 @@
   .wp-item.active { border-color: #ef4444; background: #1e1214; }
   .wp-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; flex-shrink: 0; }
   .wp-left { display: flex; align-items: center; }
+  .wp-switch {
+    width: 100%;
+    padding: 10px 14px;
+    margin: 4px 0 8px;
+    border-radius: 12px;
+    border: 1px dashed #ef4444;
+    background: rgba(239, 68, 68, 0.14);
+    color: #fecaca;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
   .wp-close {
     margin-top: 6px;
     padding: 8px 22px;
@@ -502,6 +519,45 @@
     line-height: 1.45;
   }
 
+  .sync-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .sync-btns .btn { flex: 1; justify-content: center; }
+
+  .ed-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(5, 5, 8, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .ed-modal.open { display: flex; }
+  .ed-modal-box {
+    background: #141418;
+    border: 1px solid #3a3a44;
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+  .ed-modal-box h3 { margin: 0 0 6px; font-size: 15px; color: #fff; }
+  .ed-modal-box p { margin: 0 0 14px; font-size: 12px; color: #a1a1aa; line-height: 1.45; }
+  .ed-modal-qr {
+    display: inline-block;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+
   #sync-toast {
     margin-top: 6px;
     font-family: Consolas, monospace;
@@ -544,8 +600,9 @@
   </div>
 
   <div id="w-picker">
-    <div class="wp-head">Carteira QR</div>
+    <div class="wp-head">Carteira Pessoal</div>
     <div id="wp-list" style="width:100%;"></div>
+    <a id="wp-switch" class="wp-switch" href="/">⇄ Trocar p/ Shield-ACK</a>
     <button id="wp-close" class="wp-close" type="button">Fechar</button>
   </div>
 </div>
@@ -600,12 +657,25 @@
           <iframe id="preview-frame" scrolling="no" title="Prévia Card-ACK"></iframe>
         </div>
       </div>
+      <div class="sync-btns">
+        <button class="btn btn-red" id="btn-download-png" type="button">Baixar QR PNG (1000px)</button>
+        <button class="btn" id="btn-show-qr-sync" type="button">Abrir no Celular (QR)</button>
+      </div>
       <div class="sync-box">
-        <strong>Dica pro evento:</strong> teste apontando a câmera do seu celular direto pra prévia acima.
-        Quando editar cartões aqui, clique em <strong>Copiar Link Sync</strong> e abra o link no relógio para atualizar tudo offline no <code>localStorage</code>.
+        <strong>Dica pro evento:</strong> teste apontando a câmera do celular direto pra prévia acima.
+        Use <strong>Baixar QR PNG</strong> para slides/crachás ou <strong>Copiar Link Sync</strong> para enviar edições ao relógio.
         <div id="sync-toast"></div>
       </div>
     </aside>
+  </div>
+</div>
+
+<div id="ed-modal" class="ed-modal">
+  <div class="ed-modal-box">
+    <h3 id="ed-modal-title">Abrir no Celular / Relógio</h3>
+    <p id="ed-modal-desc">Aponte a câmera do celular para abrir esta carteira agora.</p>
+    <div class="ed-modal-qr"><canvas id="ed-modal-canvas"></canvas></div>
+    <div><button id="ed-modal-close" class="btn btn-red" type="button">Fechar</button></div>
   </div>
 </div>
 
@@ -744,8 +814,20 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
   }
 
+  function saveActiveIdx(idx) {
+    try { localStorage.setItem(STORAGE_KEY + '_idx', String(idx)); } catch (e) {}
+  }
+
+  function loadActiveIdx(len) {
+    try {
+      var v = parseInt(localStorage.getItem(STORAGE_KEY + '_idx'), 10);
+      if (!isNaN(v) && v >= 0 && v < len) return v;
+    } catch (e) {}
+    return 0;
+  }
+
   var cards = loadCards();
-  var activeIdx = 0;
+  var activeIdx = loadActiveIdx(cards.length);
 
   // Decide modo: relogio (Tizen/Watch ou tela <= 480px ou ?watch=1) vs editor (PC/tablet)
   var qs = location.search || '';
@@ -858,6 +940,7 @@
     function stepCard(delta) {
       if (wZoom.classList.contains('open') || wPicker.classList.contains('open')) return;
       activeIdx = (activeIdx + delta + cards.length) % cards.length;
+      saveActiveIdx(activeIdx);
       vibrate(20);
       renderWatch(delta);
     }
@@ -885,6 +968,7 @@
           btn.innerHTML = '<span class="wp-left"><span class="wp-dot" style="background:' + (c.color || '#ef4444') + '"></span>' + (c.title || 'QR') + '</span><span style="color:#71717a;font-size:11px;">' + (idx + 1) + '</span>';
           btn.addEventListener('click', function () {
             activeIdx = idx;
+            saveActiveIdx(activeIdx);
             wPicker.classList.remove('open');
             vibrate(22);
             renderWatch();
@@ -968,6 +1052,21 @@
         renderWatch();
       }
     }, false);
+
+    // Ajusta link de troca rapida entre carteiras (local vs Vercel)
+    var wpSwitch = document.getElementById('wp-switch');
+    if (wpSwitch && location.protocol === 'file:') {
+      wpSwitch.href = 'index.html';
+    } else if (wpSwitch && isPreview) {
+      wpSwitch.href = 'index.html?watch=1&preview=1';
+    }
+
+    // Wake Lock opcional em navegadores modernos (mantem tela acesa ao mostrar QR)
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').catch(function () {});
+      }
+    } catch (e) {}
 
     renderWatch();
   } else {
@@ -1130,6 +1229,65 @@
         });
       }
     });
+
+    document.getElementById('btn-download-png').addEventListener('click', function () {
+      var card = cards[activeIdx];
+      if (!card) return;
+      var payload = CardQR.buildCardPayload(card);
+      if (!payload) { syncToast.textContent = 'Preencha os dados do cartão antes de baixar.'; return; }
+      try {
+        var mat = CardQR.generateMatrix(payload);
+        var n = mat.length;
+        var quiet = 4;
+        var total = n + quiet * 2;
+        var sizePx = 1000;
+        var cell = Math.floor(sizePx / total);
+        var actual = cell * total;
+        var pad = Math.floor((sizePx - actual) / 2);
+        var c = document.createElement('canvas');
+        c.width = sizePx; c.height = sizePx;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sizePx, sizePx);
+        ctx.fillStyle = '#000000';
+        for (var r = 0; r < n; r++) {
+          for (var col = 0; col < n; col++) {
+            if (mat[r][col]) ctx.fillRect(pad + (col + quiet) * cell, pad + (r + quiet) * cell, cell, cell);
+          }
+        }
+        var slug = String(card.title || 'qr').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        var a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = 'QR-Luiz-' + (slug || 'card') + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        syncToast.textContent = 'PNG 1000×1000 baixado: ' + a.download;
+        setTimeout(function () { syncToast.textContent = ''; }, 4000);
+      } catch (err) {
+        syncToast.textContent = 'Erro ao gerar PNG: ' + err.message;
+      }
+    });
+
+    var edModal = document.getElementById('ed-modal');
+    var edModalCanvas = document.getElementById('ed-modal-canvas');
+    var edModalTitle = document.getElementById('ed-modal-title');
+    var edModalDesc = document.getElementById('ed-modal-desc');
+    document.getElementById('btn-show-qr-sync').addEventListener('click', function () {
+      var base = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? (location.origin + location.pathname)
+        : 'https://card-ack.vercel.app/pessoal';
+      var syncUrl = base + '?watch=1' + encodeSyncHash(cards);
+      var targetUrl = syncUrl.length <= 260 ? syncUrl : base;
+      edModalTitle.textContent = syncUrl.length <= 260 ? 'QR de Sincronização' : 'Abrir Carteira no Celular';
+      edModalDesc.textContent = syncUrl.length <= 260
+        ? 'Escaneie para sincronizar suas edições direto no outro aparelho.'
+        : 'Escaneie para abrir esta carteira (' + base + '). Para sincronizar edições personalizadas de todos os cartões, use Copiar Link Sync.';
+      CardQR.renderToCanvas(edModalCanvas, targetUrl, 230);
+      edModal.classList.add('open');
+    });
+    document.getElementById('ed-modal-close').addEventListener('click', function () { edModal.classList.remove('open'); });
+    edModal.addEventListener('click', function (ev) { if (ev.target === edModal) edModal.classList.remove('open'); });
 
     previewFrame.addEventListener('load', syncPreview);
     renderDeck();
