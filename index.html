@@ -578,25 +578,20 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'card_ack_shield_v2';
-
-  // URL padrao do Cartao Digital (/bio) baseada no proprio host na Vercel
-  function getBioUrl() {
-    if (location.protocol === 'http:' || location.protocol === 'https:') {
-      return location.origin + '/bio';
-    }
-    return 'https://card-ack.vercel.app/bio';
-  }
+  var STORAGE_KEY = 'card_ack_shield_v3';
 
   function getDefaultCards() {
     return [
       {
-        id: 'bio',
-        type: 'link',
-        title: 'Cartão Shield',
-        subtitle: 'Todos os links · Shield-ACK',
-        color: '#ef4444',
-        data: { url: getBioUrl() }
+        id: 'whatsapp',
+        type: 'whatsapp',
+        title: 'WhatsApp Shield',
+        subtitle: '(14) 99791-1918 · Luiz',
+        color: '#22c55e',
+        data: {
+          phone: '5514997911918',
+          message: 'Oi Luiz! Sou (seu nome), vim de (onde nos conhecemos) para conversar sobre a Shield-ACK.'
+        }
       },
       {
         id: 'vcard',
@@ -614,25 +609,25 @@
         }
       },
       {
-        id: 'whatsapp',
-        type: 'whatsapp',
-        title: 'WhatsApp',
-        subtitle: '(14) 99791-1918 · Shield-ACK',
-        color: '#22c55e',
-        data: { phone: '5514997911918', message: 'Olá! Gostaria de saber mais sobre a Shield-ACK.' }
-      },
-      {
         id: 'shield-site',
         type: 'link',
-        title: 'Site Oficial',
+        title: 'Site Shield-ACK',
         subtitle: 'shield-ack.com.br',
         color: '#ef4444',
         data: { url: 'https://shield-ack.com.br/' }
       },
       {
+        id: 'linkedin-shield',
+        type: 'link',
+        title: 'LinkedIn Shield',
+        subtitle: 'company/shield-ack',
+        color: '#0ea5e9',
+        data: { url: 'https://www.linkedin.com/company/shield-ack' }
+      },
+      {
         id: 'insta-shield',
         type: 'link',
-        title: 'Instagram',
+        title: 'Instagram Shield',
         subtitle: '@shield_ack',
         color: '#ec4899',
         data: { url: 'https://www.instagram.com/shield_ack/' }
@@ -640,23 +635,15 @@
       {
         id: 'youtube',
         type: 'link',
-        title: 'YouTube',
+        title: 'YouTube Shield',
         subtitle: '@Shield-Ack',
         color: '#dc2626',
         data: { url: 'https://www.youtube.com/@Shield-Ack' }
       },
       {
-        id: 'linkedin-shield',
-        type: 'link',
-        title: 'LinkedIn',
-        subtitle: 'company/shield-ack',
-        color: '#0ea5e9',
-        data: { url: 'https://www.linkedin.com/company/shield-ack' }
-      },
-      {
         id: 'email-shield',
         type: 'link',
-        title: 'E-mail',
+        title: 'E-mail Shield',
         subtitle: 'contato@shield-ack.com.br',
         color: '#f59e0b',
         data: { url: 'mailto:contato@shield-ack.com.br?subject=Contato%20Shield-ACK' }

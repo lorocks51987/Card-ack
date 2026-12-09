@@ -11,20 +11,15 @@ Carteira de QR Codes 100% offline + Cartão de Visita Digital (`/bio`) desenvolv
 - **Modo Editor (PC / Celular)** (`> 440px` ou `?edit=1`): adicione, edite, reordene ou remova cartões (PIX EMV, vCard, WhatsApp, Wi-Fi, Links/Redes) com preview interativo do relógio em tempo real e sincronização via link `#w=`.
 - **Cartão Digital (`/bio` ou `bio.html`)**: página estilo Linktree/Blinq da **Shield-ACK** com botão de **1 toque para salvar contato (`.vcf`)**, WhatsApp direto e todos os links da empresa e pessoais.
 
-## Cartões Pré-Cadastrados
+## Cartões Pré-Cadastrados (Shield-ACK)
 
-1. **Contato (vCard)** — Luiz Romualdo · Shield-ACK (`contato@shield-ack.com.br`, WhatsApp, site)
-2. **Shield-ACK** — `https://shield-ack.com.br/`
-3. **Cartão / Bio** — `/bio` (todos os links + salvar contato)
-4. **WhatsApp** — `+55 14 99791-1918` com mensagem inicial pronta
-5. **LinkedIn** — `luizhenrique51987`
-6. **Instagram Shield** — `@shield_ack`
-7. **YouTube Shield** — `@Shield-Ack`
-8. **GitHub** — `lorocks51987`
-9. **Instagram Pessoal** — `@luiz.henrique51987`
-10. **Currículo Lattes** — CNPq
-11. **PIX** — Chave aleatória (EMV BR Code padrão Banco Central com CRC16)
-12. **Wi-Fi** — `Way_Valeria_5G` (senha mantida apenas localmente via `.env`, nunca exposta no repositório/Vercel)
+1. **WhatsApp Shield** — `(14) 99791-1918` com mensagem inicial pronta para preencher nome e local
+2. **Salvar Contato (vCard 3.0)** — Luiz Romualdo · Consultoria em Cibersegurança · Shield-ACK (*100% offline*)
+3. **Site Shield-ACK** — `https://shield-ack.com.br/`
+4. **LinkedIn Shield** — `linkedin.com/company/shield-ack`
+5. **Instagram Shield** — `@shield_ack`
+6. **YouTube Shield** — `@Shield-Ack`
+7. **E-mail Shield** — `contato@shield-ack.com.br` com assunto pré-preenchido
 
 ## Instalação Offline no Galaxy Watch Active 2
 
