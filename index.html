@@ -12,44 +12,42 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+  /* ========================================================================
+     MODO RELOGIO (360x360 circular AMOLED — padrao seguro para Tizen/Watch)
+     ======================================================================== */
   html, body {
     margin: 0;
     padding: 0;
-    background: #0c0c0e;
-    color: #f4f4f5;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  }
-
-  /* ========================================================================
-     MODO RELOGIO (360x360 circular AMOLED)
-     ======================================================================== */
-  body.watch-mode, html.watch-mode {
     width: 100%;
-    height: 300vh;
+    height: 100%;
+    overflow: hidden;
     background: #050506;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    color: #f4f4f5;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-user-select: none;
     user-select: none;
   }
-  html.watch-mode::-webkit-scrollbar, body.watch-mode::-webkit-scrollbar {
-    display: none; width: 0; height: 0;
-  }
-  html.watch-preview, body.watch-preview {
-    height: 100% !important;
-    overflow: hidden !important;
+
+  html.editor-mode, body.editor-mode {
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+    background: #0c0c0e;
+    -webkit-user-select: auto;
+    user-select: auto;
   }
 
   #watch-view {
-    display: none;
+    display: block;
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     width: 100%; height: 100%;
     background: #050506;
     overflow: hidden;
   }
-  body.watch-mode #watch-view { display: block; }
-  body.watch-mode #editor-view { display: none; }
+  #editor-view { display: none; }
+  body.editor-mode #watch-view { display: none; }
+  body.editor-mode #editor-view { display: block; }
 
   #w-ring {
     position: absolute;
@@ -61,22 +59,22 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
-  /* Cabecalho no arco superior */
+  /* Cabecalho no arco superior (inscrito com folga na tela redonda 360x360) */
   #w-header {
     position: absolute;
-    top: 16px;
+    top: 22px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(20, 20, 24, 0.90);
+    background: rgba(20, 20, 24, 0.92);
     border: 1px solid #3f3f46;
     border-radius: 999px;
-    padding: 4px 14px;
+    padding: 4px 12px;
     white-space: nowrap;
-    max-width: 230px;
+    max-width: 196px;
   }
 
   #w-dot {
@@ -99,16 +97,16 @@
     text-overflow: ellipsis;
   }
 
-  /* Cartao branco do QR perfeitamente inscrito no circulo 360x360 (204x204) */
+  /* Cartao branco do QR perfeitamente inscrito no circulo 360x360 (196x196) */
   #w-qr-wrap {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 204px;
-    height: 204px;
-    margin-left: -102px;
-    margin-top: -102px;
-    border-radius: 18px;
+    width: 196px;
+    height: 196px;
+    margin-left: -98px;
+    margin-top: -98px;
+    border-radius: 16px;
     background: #ffffff;
     display: flex;
     align-items: center;
@@ -116,15 +114,15 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
     cursor: pointer;
     z-index: 15;
-    padding: 6px;
+    padding: 5px;
     transition: transform 0.14s ease;
   }
 
   #w-qr-wrap:active { transform: scale(0.97); }
 
   #w-qr-canvas {
-    width: 192px;
-    height: 192px;
+    max-width: 186px;
+    max-height: 186px;
     image-rendering: pixelated;
     display: block;
   }
@@ -155,7 +153,7 @@
   /* Rodape no arco inferior (toque abre indice rapido) */
   #w-footer {
     position: absolute;
-    bottom: 14px;
+    bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
@@ -163,14 +161,14 @@
     flex-direction: column;
     align-items: center;
     cursor: pointer;
-    padding: 4px 12px;
+    padding: 4px 10px;
   }
 
   #w-sub {
     font-size: 11px;
     font-weight: 600;
     color: #d4d4d8;
-    max-width: 200px;
+    max-width: 174px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -528,7 +526,7 @@
       </div>
       <div class="watch-body">
         <div class="watch-screen">
-          <iframe id="preview-frame" src="?watch=1&preview=1" scrolling="no" title="Prévia Card-ACK"></iframe>
+          <iframe id="preview-frame" scrolling="no" title="Prévia Card-ACK"></iframe>
         </div>
       </div>
       <div class="sync-box">
@@ -718,12 +716,16 @@
   var cards = loadCards();
   var activeIdx = 0;
 
-  // Decide modo: relogio (tela <= 440px ou ?watch=1) vs editor (PC/tablet/celular grande)
+  // Decide modo: relogio (Tizen/Watch ou tela <= 480px ou ?watch=1) vs editor (PC/tablet)
   var qs = location.search || '';
   var forceWatch = qs.indexOf('watch=1') !== -1;
   var forceEdit = qs.indexOf('edit=1') !== -1;
   var isPreview = qs.indexOf('preview=1') !== -1;
-  var isWatchMode = forceWatch || (!forceEdit && Math.min(window.innerWidth, window.innerHeight) <= 440);
+  var ua = navigator.userAgent || '';
+  var isTizenWatch = /Tizen|SM-R|Galaxy Watch/i.test(ua);
+  var minViewport = Math.min(window.innerWidth || 360, window.innerHeight || 360);
+  var minScreen = Math.min((window.screen && window.screen.width) || 999, (window.screen && window.screen.height) || 999);
+  var isWatchMode = forceWatch || (!forceEdit && (isTizenWatch || minViewport <= 480 || minScreen <= 480));
 
   // =========================================================================
   // MODO RELOGIO (360x360)
@@ -763,7 +765,7 @@
       var payload = CardQR.buildCardPayload(card);
       if (payload) {
         try {
-          CardQR.renderToCanvas(wCanvas, payload, 192);
+          CardQR.renderToCanvas(wCanvas, payload, 190);
           CardQR.renderToCanvas(wZoomCanvas, payload, 232);
           wZoomLbl.textContent = (card.title || '') + ' · TOQUE P/ VOLTAR';
         } catch (err) {
@@ -771,10 +773,11 @@
         }
       } else {
         var ctx = wCanvas.getContext('2d');
-        wCanvas.width = 192; wCanvas.height = 192;
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 192, 192);
+        wCanvas.width = 186; wCanvas.height = 186;
+        wCanvas.style.width = '186px'; wCanvas.style.height = '186px';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 186, 186);
         ctx.fillStyle = '#18181b'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('Configure no editor', 96, 100);
+        ctx.fillText('Configure no editor', 93, 98);
       }
     }
 
@@ -856,25 +859,6 @@
       onBezel(e.deltaY > 0 ? 'CW' : 'CCW');
     }, { passive: false });
 
-    if (!isPreview) {
-      var scrollReady = false, ignoring = false, lastY = 0, anchor = 360, recTimer = null;
-      function recenter() {
-        ignoring = true;
-        anchor = Math.max(180, Math.floor(window.innerHeight || 360));
-        window.scrollTo(0, anchor);
-        setTimeout(function () { lastY = window.pageYOffset; ignoring = false; scrollReady = true; }, 180);
-      }
-      window.addEventListener('load', function () { recenter(); setTimeout(recenter, 350); }, false);
-      window.addEventListener('scroll', function () {
-        var y = window.pageYOffset;
-        if (!scrollReady || ignoring) { lastY = y; return; }
-        var diff = y - lastY; lastY = y;
-        if (Math.abs(diff) >= 12) onBezel(diff > 0 ? 'CW' : 'CCW');
-        clearTimeout(recTimer);
-        if (y < 140 || y > anchor * 2 - 140) recTimer = setTimeout(recenter, 420);
-      }, { passive: true });
-    }
-
     // Sincronizacao ao vivo quando rodando dentro do iframe do Editor
     window.addEventListener('message', function (ev) {
       if (ev.data && ev.data.type === 'preview-sync') {
@@ -889,10 +873,13 @@
     // =======================================================================
     // MODO EDITOR (PC / CELULAR)
     // =======================================================================
+    document.documentElement.className += ' editor-mode';
+    document.body.className += ' editor-mode';
     var deckList = document.getElementById('deck-list');
     var editForm = document.getElementById('edit-form');
     var cardCount = document.getElementById('card-count');
     var previewFrame = document.getElementById('preview-frame');
+    previewFrame.src = '?watch=1&preview=1';
     var syncToast = document.getElementById('sync-toast');
 
     function syncPreview() {

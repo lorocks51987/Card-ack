@@ -392,12 +392,14 @@
   function renderToCanvas(canvas, text, pxSize) {
     var mat = generateMatrix(text);
     var n = mat.length;
-    var quiet = 3;
+    var quiet = 2;
     var total = n + quiet * 2;
-    var scale = Math.max(2, Math.floor((pxSize || 200) / total));
+    var scale = Math.max(2, Math.floor((pxSize || 190) / total));
     var actual = total * scale;
     canvas.width = actual;
     canvas.height = actual;
+    canvas.style.width = actual + 'px';
+    canvas.style.height = actual + 'px';
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, actual, actual);

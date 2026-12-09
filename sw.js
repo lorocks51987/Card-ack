@@ -1,4 +1,4 @@
-var CACHE_NAME = 'card-ack-v2';
+var CACHE_NAME = 'card-ack-v3';
 var ASSETS = ['/', '/index.html', '/bio.html', '/qr.js', '/manifest.json', '/favicon.svg', '/favicon.png', '/icon-192.png'];
 
 self.addEventListener('install', function (e) {
@@ -15,16 +15,20 @@ self.addEventListener('activate', function (e) {
   self.clients.claim();
 });
 
+// Network-First: pega sempre a versao mais nova da Vercel e cai pro cache se estiver offline
 self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(function (cached) {
-      return cached || fetch(e.request).then(function (resp) {
-        if (resp && resp.status === 200 && e.request.method === 'GET') {
-          var copy = resp.clone();
-          caches.open(CACHE_NAME).then(function (c) { c.put(e.request, copy); });
-        }
-        return resp;
-      }).catch(function () { return caches.match('/index.html'); });
+    fetch(e.request).then(function (resp) {
+      if (resp && resp.status === 200) {
+        var copy = resp.clone();
+        caches.open(CACHE_NAME).then(function (c) { c.put(e.request, copy); });
+      }
+      return resp;
+    }).catch(function () {
+      return caches.match(e.request).then(function (cached) {
+        return cached || caches.match('/index.html');
+      });
     })
   );
 });
